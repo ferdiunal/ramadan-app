@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI Mutfak Asistanı - Karanlık Mod</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#EBC85B", // Antique Gold
+                        "primary-hover": "#dcb348",
+                        "background-light": "#F8F9FA", // Soft light gray
+                        "background-dark": "#0F172A", // Deep Midnight Blue
+                        "card-light": "#FFFFFF",
+                        "card-dark": "#1E293B", // Lighter Charcoal-Blue (Slate 800)
+                        "text-main-light": "#1F2937",
+                        "text-main-dark": "#F8FAFC", // Off-white
+                        "text-muted-light": "#6B7280",
+                        "text-muted-dark": "#94A3B8", // Light Grey (Slate 400)
+                        "border-light": "#E5E7EB",
+                        "border-dark": "#334155", // Slate 700 for subtle borders
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                        serif: ["Playfair Display", "serif"],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 15px rgba(235, 200, 91, 0.15)',
+                        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.1)',
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.5s ease-out',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                },
+            },
+        };
+    </script>
+<style>.hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .glass-nav {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .light .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-text-main-light dark:text-text-main-dark transition-colors duration-300 antialiased font-sans min-h-screen relative pb-28">
+<div class="w-full flex justify-between items-center px-6 py-3 text-sm font-medium z-50 relative text-text-main-light dark:text-text-main-dark">
+<span>01:23</span>
+<div class="flex items-center space-x-2">
+<span class="material-icons-round text-xs">signal_cellular_alt</span>
+<span class="material-icons-round text-xs">wifi</span>
+<span class="material-icons-round text-xs">battery_full</span>
+</div>
+</div>
+<header class="px-6 pt-2 pb-6 flex justify-between items-center">
+<div>
+<h1 class="text-2xl font-bold tracking-tight text-text-main-light dark:text-text-main-dark">Mutfak &amp; AI</h1>
+<p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-1">Ramazan Asistanınız</p>
+</div>
+<button class="p-2 rounded-full bg-card-light dark:bg-card-dark shadow-sm border border-border-light dark:border-border-dark text-primary">
+<span class="material-icons-round">account_circle</span>
+</button>
+</header>
+<main class="px-5 space-y-6">
+<section class="relative">
+<div class="absolute -inset-0.5 bg-gradient-to-r from-primary to-orange-300 rounded-2xl opacity-30 blur group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+<div class="relative bg-card-light dark:bg-card-dark rounded-2xl p-4 shadow-card border border-border-light dark:border-border-dark">
+<div class="flex items-start space-x-3 mb-3">
+<span class="material-icons-round text-primary mt-1">auto_awesome</span>
+<div class="flex-1">
+<label class="block text-sm font-semibold mb-1 text-text-main-light dark:text-text-main-dark" for="ai-prompt">Menü Oluşturucu</label>
+<p class="text-xs text-text-muted-light dark:text-text-muted-dark mb-3">İhtiyacını yaz, sana özel menüyü hazırlayalım.</p>
+</div>
+</div>
+<div class="relative">
+<textarea class="w-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none placeholder-gray-400 dark:placeholder-gray-500 text-text-main-light dark:text-text-main-dark transition-all" id="ai-prompt" placeholder="Örn: Bugün 5 kişilik misafirim var, tavuklu bir menü olsun..." rows="2"></textarea>
+<button class="absolute bottom-2 right-2 bg-primary text-black p-1.5 rounded-lg shadow-md hover:bg-primary-hover transition-colors">
+<span class="material-icons-round text-lg">arrow_upward</span>
+</button>
+</div>
+<div class="mt-3 flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+<button class="whitespace-nowrap px-3 py-1.5 rounded-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark text-xs font-medium text-text-muted-light dark:text-text-muted-dark hover:border-primary hover:text-primary transition-colors">
+                        🍬 Şeker Hastası
+                    </button>
+<button class="whitespace-nowrap px-3 py-1.5 rounded-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark text-xs font-medium text-text-muted-light dark:text-text-muted-dark hover:border-primary hover:text-primary transition-colors">
+                        🥬 Vegan
+                    </button>
+<button class="whitespace-nowrap px-3 py-1.5 rounded-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark text-xs font-medium text-text-muted-light dark:text-text-muted-dark hover:border-primary hover:text-primary transition-colors">
+                        📦 Eldeki Malzemeler
+                    </button>
+</div>
+</div>
+</section>
+<section>
+<div class="flex justify-between items-center mb-2">
+<h3 class="text-sm font-semibold text-text-muted-light dark:text-text-muted-dark uppercase tracking-wider">Tercihler</h3>
+</div>
+<div class="flex gap-4 overflow-x-auto hide-scrollbar py-2">
+<div class="flex flex-col items-center gap-1 min-w-[70px]">
+<div class="w-14 h-14 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center text-primary transition-all shadow-glow">
+<span class="material-icons-round text-2xl">spa</span>
+</div>
+<span class="text-xs font-medium text-primary">Sağlıklı</span>
+</div>
+<div class="flex flex-col items-center gap-1 min-w-[70px] opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
+<div class="w-14 h-14 rounded-full bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark flex items-center justify-center text-text-muted-light dark:text-primary/70">
+<span class="material-icons-round text-2xl">monitor_heart</span>
+</div>
+<span class="text-xs font-medium text-text-muted-light dark:text-text-muted-dark">Diyabet</span>
+</div>
+<div class="flex flex-col items-center gap-1 min-w-[70px] opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
+<div class="w-14 h-14 rounded-full bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark flex items-center justify-center text-text-muted-light dark:text-primary/70">
+<span class="material-icons-round text-2xl">soup_kitchen</span>
+</div>
+<span class="text-xs font-medium text-text-muted-light dark:text-text-muted-dark">Glutensiz</span>
+</div>
+<div class="flex flex-col items-center gap-1 min-w-[70px] opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
+<div class="w-14 h-14 rounded-full bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark flex items-center justify-center text-text-muted-light dark:text-primary/70">
+<span class="material-icons-round text-2xl">timer</span>
+</div>
+<span class="text-xs font-medium text-text-muted-light dark:text-text-muted-dark">Hızlı</span>
+</div>
+</div>
+</section>
+<section class="animate-fade-in-up">
+<div class="flex items-center space-x-2 mb-3">
+<span class="material-icons-round text-primary">restaurant_menu</span>
+<h2 class="text-lg font-bold font-serif text-text-main-light dark:text-text-main-dark">Önerilen İftar Menüsü</h2>
+</div>
+<div class="bg-card-light dark:bg-card-dark rounded-2xl shadow-card overflow-hidden border border-border-light dark:border-border-dark">
+<div class="p-5 border-b border-border-light dark:border-border-dark/50">
+<div class="flex justify-between items-start mb-1">
+<span class="text-[10px] font-bold tracking-widest text-text-muted-light dark:text-text-muted-dark uppercase">Çorba</span>
+</div>
+<h3 class="text-lg font-semibold text-primary mb-1">Mercimek Çorbası</h3>
+<div class="flex items-start gap-2 mt-2">
+<span class="material-icons-round text-sm text-green-500 mt-0.5">check_circle</span>
+<p class="text-xs text-text-muted-light dark:text-text-muted-dark italic leading-relaxed">
+                            "Mideyi yormayan ve uzun süreli tokluk sağlayan lif kaynağı olduğu için seçildi."
+                        </p>
+</div>
+</div>
+<div class="p-5 border-b border-border-light dark:border-border-dark/50 bg-primary/5 dark:bg-white/5 relative">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<div class="flex justify-between items-start mb-1">
+<span class="text-[10px] font-bold tracking-widest text-text-muted-light dark:text-text-muted-dark uppercase">Ana Yemek</span>
+</div>
+<h3 class="text-lg font-semibold text-text-main-light dark:text-text-main-dark mb-1">Hünkar Beğendi</h3>
+<div class="flex items-start gap-2 mt-2">
+<span class="material-icons-round text-sm text-primary mt-0.5">auto_awesome</span>
+<p class="text-xs text-text-muted-light dark:text-text-muted-dark italic leading-relaxed">
+                            "Misafirleriniz için klasik ve sunumu şık bir lezzet. Protein dengesi ideal."
+                        </p>
+</div>
+</div>
+<div class="p-5">
+<div class="flex justify-between items-start mb-1">
+<span class="text-[10px] font-bold tracking-widest text-text-muted-light dark:text-text-muted-dark uppercase">Tatlı</span>
+</div>
+<h3 class="text-lg font-semibold text-text-main-light dark:text-text-main-dark mb-1">Güllaç</h3>
+<div class="flex items-start gap-2 mt-2">
+<span class="material-icons-round text-sm text-green-500 mt-0.5">check_circle</span>
+<p class="text-xs text-text-muted-light dark:text-text-muted-dark italic leading-relaxed">
+                            "Hafif sütlü tatlı, ağır yemek sonrası kan şekerini dengeli yükseltir."
+                        </p>
+</div>
+</div>
+<div class="p-4 bg-background-light dark:bg-background-dark/50">
+<button class="w-full bg-primary hover:bg-primary-hover text-black font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-transform active:scale-[0.98] shadow-lg shadow-primary/20">
+<span class="material-icons-round">shopping_cart</span>
+                        Malzemeleri Gör &amp; Listeye Ekle
+                    </button>
+</div>
+</div>
+</section>
+</main>
+<div class="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-[90%] max-w-sm z-50">
+<nav class="glass-nav rounded-full px-2 py-2 flex justify-between items-center shadow-2xl border border-white/10 dark:border-white/5">
+<a class="p-3 text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors" href="#">
+<span class="material-icons-round">home</span>
+</a>
+<a class="p-3 text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors" href="#">
+<span class="material-icons-round">explore</span>
+</a>
+<a class="bg-primary text-black px-6 py-2.5 rounded-full flex items-center gap-2 font-medium shadow-glow transform -translate-y-1" href="#">
+<span class="material-icons-round">restaurant</span>
+<span class="text-sm">Mutfak</span>
+</a>
+<a class="p-3 text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors" href="#">
+<span class="material-icons-round">calendar_month</span>
+</a>
+<a class="p-3 text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors" href="#">
+<span class="material-icons-round">settings</span>
+</a>
+</nav>
+</div>
+<div class="fixed top-20 right-0 w-64 h-64 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10 dark:opacity-20 pointer-events-none -z-10"></div>
+<div class="fixed bottom-20 left-0 w-64 h-64 bg-primary rounded-full mix-blend-multiply filter blur-3xl opacity-10 dark:opacity-10 pointer-events-none -z-10"></div>
+
+</body></html>

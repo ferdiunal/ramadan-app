@@ -1,35 +1,47 @@
+import FloatingTabBar from '@/components/ui/FloatingTabBar';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Tabs } from 'expo-router';
+import { Calendar, Compass, House, Utensils } from 'lucide-react-native';
 import React from 'react';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+    const { colorScheme } = useColorScheme();
 
-  return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
-    </Tabs>
-  );
+    return (
+        <Tabs
+            tabBar={(props) => <FloatingTabBar {...props} />}
+            screenOptions={{
+                headerShown: false,
+            }}>
+            <Tabs.Screen
+                name="index"
+                options={{
+                    title: 'Ana Sayfa',
+                    tabBarIcon: ({ color }) => <House size={28} color={color} />,
+                }}
+            />
+            <Tabs.Screen
+                name="explore"
+                options={{
+                    title: 'Keşfet',
+                    tabBarIcon: ({ color }) => <Compass size={28} color={color} />,
+                }}
+            />
+            <Tabs.Screen
+                name="kitchen"
+                options={{
+                    title: 'Mutfak',
+                    tabBarIcon: ({ color }) => <Utensils size={28} color={color} />,
+                }}
+            />
+            <Tabs.Screen
+                name="calendar"
+                options={{
+                    title: 'Takvim',
+                    tabBarIcon: ({ color }) => <Calendar size={28} color={color} />,
+                }}
+            />
+
+        </Tabs>
+    );
 }

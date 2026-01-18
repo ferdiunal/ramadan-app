@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Menü Malzemeleri ve Alışveriş Listesi</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#EBC85B", // Antique Gold
+                        "primary-hover": "#dcb348",
+                        "background-light": "#F8F9FA", 
+                        "background-dark": "#0F172A", // Deep Midnight Blue
+                        "card-light": "#FFFFFF",
+                        "card-dark": "#1E293B", // Lighter Charcoal-Blue (Slate 800)
+                        "text-main-light": "#1F2937",
+                        "text-main-dark": "#F8FAFC", // Off-white
+                        "text-muted-light": "#6B7280",
+                        "text-muted-dark": "#94A3B8", // Light Grey (Slate 400)
+                        "border-light": "#E5E7EB",
+                        "border-dark": "#334155", // Slate 700
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                        serif: ["Playfair Display", "serif"],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 15px rgba(235, 200, 91, 0.15)',
+                        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.1)',
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.5s ease-out',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                },
+            },
+        };
+    </script>
+<style>.hide-scrollbar::-webkit-scrollbar {
+    display: none
+    }
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none
+    }
+.glass-nav {
+    background: rgba(30, 41, 59, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px)
+    }input[type="checkbox"]:checked {
+    background-color: #EBC85B;
+    border-color: #EBC85B;
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuDZBdSIjzeH3iSU3hVQ236DilHlJpqCrX_vy230epGs279hZpzpJsH8B4kIm2vUd44qJZIuo3xE4Y_edlXEiNzlK-MgfYA6UixTaon7hqbNOkZjj5DMxEREU-SSMAUkNDuTF0eGXwvkIN9dznyBfxHG3crNZW5AHKSKgXIPoQoQbbmW3fACPwPQAeSd7PoanzpRX3kXHYIOTX_nLKlk1Q-8T9wWLJ4_eul5ib7w4sCzk4_NIDgpNVZEbnVUmqWlx3_-Aqkdf_Dpuhk)
+    }</style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-dark text-text-main-dark transition-colors duration-300 antialiased font-sans min-h-screen relative pb-32">
+<div class="w-full flex justify-between items-center px-6 py-3 text-sm font-medium z-50 relative text-text-main-dark">
+<span>18:45</span>
+<div class="flex items-center space-x-2">
+<span class="material-icons-round text-xs">signal_cellular_alt</span>
+<span class="material-icons-round text-xs">wifi</span>
+<span class="material-icons-round text-xs">battery_full</span>
+</div>
+</div>
+<header class="px-6 pt-2 pb-6 flex justify-between items-end sticky top-0 z-40 bg-background-dark/95 backdrop-blur-sm border-b border-border-dark/50 transition-all">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<button class="material-icons-round text-text-muted-dark hover:text-primary transition-colors">arrow_back</button>
+<p class="text-xs text-primary font-medium uppercase tracking-wider">Menü Detayları</p>
+</div>
+<h1 class="text-2xl font-bold tracking-tight text-text-main-dark">Alışveriş Listesi</h1>
+</div>
+<div class="flex flex-col items-end">
+<label class="text-[10px] text-text-muted-dark mb-1 uppercase tracking-wide">Porsiyon</label>
+<div class="flex items-center bg-card-dark border border-border-dark rounded-lg px-2 py-1.5 shadow-sm">
+<button class="text-text-muted-dark hover:text-primary transition-colors material-icons-round text-sm">remove</button>
+<span class="mx-3 text-sm font-bold text-primary tabular-nums">5 Kişi</span>
+<button class="text-text-muted-dark hover:text-primary transition-colors material-icons-round text-sm">add</button>
+</div>
+</div>
+</header>
+<main class="px-5 mt-4 space-y-6 animate-fade-in-up">
+<section class="bg-gradient-to-br from-card-dark to-[#162032] rounded-2xl p-4 shadow-card border border-border-dark relative overflow-hidden group">
+<div class="absolute right-0 top-0 w-32 h-32 bg-primary/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+<div class="flex justify-between items-start relative z-10">
+<div>
+<h2 class="text-sm font-semibold text-text-muted-dark uppercase mb-2">Seçilen İftar Menüsü</h2>
+<ul class="space-y-1">
+<li class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="text-sm font-medium text-text-main-dark">Mercimek Çorbası</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="text-sm font-medium text-text-main-dark">Hünkar Beğendi</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="text-sm font-medium text-text-main-dark">Güllaç</span>
+</li>
+</ul>
+</div>
+<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20 text-primary">
+<span class="material-icons-round">restaurant_menu</span>
+</div>
+</div>
+</section>
+<section>
+<div class="flex items-center justify-between mb-3 px-1">
+<h3 class="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+<span class="material-icons-round text-lg text-green-400">eco</span> Manav
+            </h3>
+<span class="text-xs text-text-muted-dark bg-card-dark px-2 py-0.5 rounded border border-border-dark">5 Ürün</span>
+</div>
+<div class="bg-card-dark rounded-2xl border border-border-dark shadow-sm overflow-hidden divide-y divide-border-dark/40">
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1">
+<div class="text-sm font-medium text-text-main-dark group-hover:text-primary transition-colors">Patlıcan</div>
+<div class="text-xs text-text-muted-dark">Közlemelik, Hünkar Beğendi için</div>
+</div>
+<span class="text-sm font-bold text-primary tabular-nums">1.5 kg</span>
+</label>
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1">
+<div class="text-sm font-medium text-text-main-dark group-hover:text-primary transition-colors">Kuru Soğan</div>
+</div>
+<span class="text-sm font-bold text-primary tabular-nums">3 adet</span>
+</label>
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1">
+<div class="text-sm font-medium text-text-main-dark group-hover:text-primary transition-colors">Patates</div>
+</div>
+<span class="text-sm font-bold text-primary tabular-nums">2 adet</span>
+</label>
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1">
+<div class="text-sm font-medium text-text-main-dark group-hover:text-primary transition-colors">Havuç</div>
+</div>
+<span class="text-sm font-bold text-primary tabular-nums">2 adet</span>
+</label>
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input checked="" class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1 opacity-50">
+<div class="text-sm font-medium text-text-main-dark line-through">Maydanoz</div>
+<div class="text-xs text-text-muted-dark">Süsleme için</div>
+</div>
+<span class="text-sm font-bold text-text-muted-dark opacity-50 tabular-nums">1/2 demet</span>
+</label>
+</div>
+</section>
+<section>
+<div class="flex items-center justify-between mb-3 px-1">
+<h3 class="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+<span class="material-icons-round text-lg text-red-400">restaurant</span> Kasap
+            </h3>
+<span class="text-xs text-text-muted-dark bg-card-dark px-2 py-0.5 rounded border border-border-dark">2 Ürün</span>
+</div>
+<div class="bg-card-dark rounded-2xl border border-border-dark shadow-sm overflow-hidden divide-y divide-border-dark/40">
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1">
+<div class="text-sm font-medium text-text-main-dark group-hover:text-primary transition-colors">Dana Kuşbaşı</div>
+<div class="text-xs text-text-muted-dark">Az yağlı, yumuşak et</div>
+</div>
+<span class="text-sm font-bold text-primary tabular-nums">600 g</span>
+</label>
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1">
+<div class="text-sm font-medium text-text-main-dark group-hover:text-primary transition-colors">Tereyağı</div>
+</div>
+<span class="text-sm font-bold text-primary tabular-nums">150 g</span>
+</label>
+</div>
+</section>
+<section>
+<div class="flex items-center justify-between mb-3 px-1">
+<h3 class="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+<span class="material-icons-round text-lg text-blue-400">shopping_basket</span> Market &amp; Bakliyat
+            </h3>
+<span class="text-xs text-text-muted-dark bg-card-dark px-2 py-0.5 rounded border border-border-dark">4 Ürün</span>
+</div>
+<div class="bg-card-dark rounded-2xl border border-border-dark shadow-sm overflow-hidden divide-y divide-border-dark/40">
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1">
+<div class="text-sm font-medium text-text-main-dark group-hover:text-primary transition-colors">Kırmızı Mercimek</div>
+</div>
+<span class="text-sm font-bold text-primary tabular-nums">1.5 su b.</span>
+</label>
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1">
+<div class="text-sm font-medium text-text-main-dark group-hover:text-primary transition-colors">Güllaç Yaprağı</div>
+</div>
+<span class="text-sm font-bold text-primary tabular-nums">1 paket</span>
+</label>
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1">
+<div class="text-sm font-medium text-text-main-dark group-hover:text-primary transition-colors">Süt</div>
+</div>
+<span class="text-sm font-bold text-primary tabular-nums">2 lt</span>
+</label>
+<label class="flex items-center p-4 cursor-pointer hover:bg-white/5 transition group">
+<input class="form-checkbox h-5 w-5 rounded border-border-dark bg-background-dark text-primary focus:ring-0 focus:ring-offset-0 transition-all" type="checkbox"/>
+<div class="ml-3 flex-1">
+<div class="text-sm font-medium text-text-main-dark group-hover:text-primary transition-colors">Ceviz İçi</div>
+</div>
+<span class="text-sm font-bold text-primary tabular-nums">200 g</span>
+</label>
+</div>
+</section>
+<div class="h-28"></div>
+</main>
+<div class="fixed bottom-24 left-0 w-full px-5 z-40">
+<div class="flex flex-col gap-3">
+<button class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.98]">
+<img alt="WhatsApp" class="w-5 h-5 invert brightness-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDR4Kwfz97MSs2dKbHgj_EhxZBxHUifcgNID8YN7HYZ9ceGerb9SGB9gmyWCqYzBPrDDIpH6r1tUc-ntT4NqIQqaU_VP_rmZrEvdPNLh9wwzHmV9KKd0zVfwOsRJSVIDZdtqHdSHD6WnMljD0M-VVfE2aJgd2PdCTsZHyMCh2b7Of9Mrpp7bPtx6H4kvjzkRBBWCSDuqG0WTXtUmy-nFD5d1XzbbT44pqoCJT3t6259RPGmYregtF1J-Pl7dfs98gyJfzonlYI5llY"/>
+            WhatsApp ile Paylaş
+        </button>
+<div class="flex gap-3">
+<button class="flex-1 bg-card-dark border border-border-dark hover:bg-white/5 text-text-main-dark font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+<span class="material-icons-round text-primary">edit_note</span>
+                Düzenle
+            </button>
+<button class="flex-[2] bg-primary hover:bg-primary-hover text-black font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-glow transition-transform active:scale-[0.98]">
+<span class="material-icons-round">save_alt</span>
+                Hepsini Kaydet
+            </button>
+</div>
+</div>
+</div>
+<div class="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-[90%] max-w-sm z-50">
+<nav class="glass-nav rounded-full px-2 py-2 flex justify-between items-center shadow-2xl border border-white/10">
+<a class="p-3 text-text-muted-dark hover:text-primary transition-colors" href="#">
+<span class="material-icons-round">home</span>
+</a>
+<a class="p-3 text-text-muted-dark hover:text-primary transition-colors" href="#">
+<span class="material-icons-round">explore</span>
+</a>
+<a class="bg-primary text-black px-6 py-2.5 rounded-full flex items-center gap-2 font-medium shadow-glow transform -translate-y-1" href="#">
+<span class="material-icons-round">restaurant</span>
+<span class="text-sm">Mutfak</span>
+</a>
+<a class="p-3 text-text-muted-dark hover:text-primary transition-colors" href="#">
+<span class="material-icons-round">calendar_month</span>
+</a>
+<a class="p-3 text-text-muted-dark hover:text-primary transition-colors" href="#">
+<span class="material-icons-round">settings</span>
+</a>
+</nav>
+</div>
+<div class="fixed top-20 right-0 w-64 h-64 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none -z-10"></div>
+<div class="fixed bottom-20 left-0 w-64 h-64 bg-primary rounded-full mix-blend-multiply filter blur-3xl opacity-10 pointer-events-none -z-10"></div>
+
+</body></html>

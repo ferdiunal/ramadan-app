@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f2b90d",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#121212",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: "Plus Jakarta Sans", sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-white min-h-screen flex flex-col">
+<!-- Top Navigation -->
+<header class="flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 sticky top-0 z-10">
+<div class="text-primary flex size-12 shrink-0 items-center justify-start cursor-pointer">
+<span class="material-symbols-outlined text-[28px]">arrow_back_ios</span>
+</div>
+<h2 class="text-gray-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-12">Bayram Kartı Oluşturucu</h2>
+</header>
+<main class="flex-1 overflow-y-auto pb-32">
+<!-- Live Preview Card Section -->
+<div class="px-4 py-4">
+<div class="relative w-full aspect-[4/5] rounded-xl overflow-hidden shadow-2xl border-4 border-white/10 flex flex-col items-center justify-center p-8 text-center bg-cover bg-center" data-alt="An elegant Islamic pattern background for Eid greeting card" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDmS8KhewK_Yu-Th3__XwofBZbhy6b7UctUJkKfxNDWoMz0ykYu4zIpSXsGTG1v9BA524hEpRWaE9ieT3hRzLMxwbQOzALpxwN47EL6FsW4fVq6cDB9oPCg5QkzgA8YZlx0jo-UY1bD4BNvEBOi5DM4XGI7glXzBJ5-uIY78nU2vqXaK0s6jHeajntANzfR6cI6VP3Dt_b3w8l5kI_eQyRx9djzWEe1JH0Joau4kgosUKVIuCf2FxC19q9-P2zm_Dym3MsLLr5HQaY');">
+<div class="absolute inset-0 bg-black/40"></div>
+<div class="relative z-10 flex flex-col items-center gap-6">
+<span class="material-symbols-outlined text-primary text-6xl">star_half</span>
+<h3 class="text-3xl font-display font-bold leading-tight text-white drop-shadow-lg">Ramazan Bayramınız Mübarek Olsun</h3>
+<p class="text-lg text-white/90 italic font-medium">"Hayırlı Bayramlar dilerim..."</p>
+</div>
+</div>
+</div>
+<!-- Theme Selection Section -->
+<div>
+<h3 class="text-gray-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4">Tema Seçimi</h3>
+<div class="flex gap-3 p-4 overflow-x-auto no-scrollbar">
+<div class="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-full bg-primary px-6 border border-primary">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+<p class="text-background-dark text-sm font-bold leading-normal">Klasik</p>
+</div>
+<div class="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-full bg-background-light dark:bg-zinc-800 px-6 border border-zinc-700">
+<span class="material-symbols-outlined text-sm">brush</span>
+<p class="text-gray-900 dark:text-white text-sm font-medium leading-normal">Modern</p>
+</div>
+<div class="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-full bg-background-light dark:bg-zinc-800 px-6 border border-zinc-700">
+<span class="material-symbols-outlined text-sm">filter_vintage</span>
+<p class="text-gray-900 dark:text-white text-sm font-medium leading-normal">Minimalist</p>
+</div>
+<div class="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-full bg-background-light dark:bg-zinc-800 px-6 border border-zinc-700">
+<span class="material-symbols-outlined text-sm">mood</span>
+<p class="text-gray-900 dark:text-white text-sm font-medium leading-normal">Çocuklar İçin</p>
+</div>
+</div>
+</div>
+<!-- Message Input -->
+<div class="flex flex-col gap-4 px-4 py-3">
+<label class="flex flex-col w-full">
+<p class="text-gray-900 dark:text-white text-base font-bold leading-normal pb-2">Mesajınızı Yazın</p>
+<textarea class="form-input flex w-full rounded-xl text-gray-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary border border-zinc-200 dark:border-[#544e3b] bg-white dark:bg-[#27241b] placeholder:text-zinc-400 dark:placeholder-[#bab29c] p-4 text-base font-normal leading-relaxed min-h-[120px] resize-none" placeholder="Hayırlı Bayramlar dilerim..."></textarea>
+</label>
+</div>
+<!-- Font Color Picker -->
+<div class="px-4 py-3">
+<p class="text-gray-900 dark:text-white text-base font-bold leading-normal pb-3">Yazı Rengi</p>
+<div class="flex gap-4 overflow-x-auto no-scrollbar py-2">
+<div class="size-10 rounded-full bg-white border-2 border-primary shadow-sm ring-2 ring-primary/20 cursor-pointer flex-shrink-0"></div>
+<div class="size-10 rounded-full bg-[#f2b90d] cursor-pointer flex-shrink-0"></div>
+<div class="size-10 rounded-full bg-[#e63946] cursor-pointer flex-shrink-0"></div>
+<div class="size-10 rounded-full bg-[#1d3557] cursor-pointer flex-shrink-0"></div>
+<div class="size-10 rounded-full bg-[#06d6a0] cursor-pointer flex-shrink-0"></div>
+<div class="size-10 rounded-full bg-[#ffc300] cursor-pointer flex-shrink-0"></div>
+<div class="size-10 rounded-full bg-[#9c27b0] cursor-pointer flex-shrink-0"></div>
+</div>
+</div>
+<!-- Background Action -->
+<div class="px-4 py-3">
+<button class="w-full flex items-center justify-between bg-zinc-100 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 rounded-xl px-5 py-4 transition-colors hover:bg-zinc-200 dark:hover:bg-zinc-800">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">image</span>
+<span class="text-gray-900 dark:text-white font-medium">Arka Plan Seç</span>
+</div>
+<span class="material-symbols-outlined text-zinc-400">chevron_right</span>
+</button>
+</div>
+<!-- Spacer for FAB -->
+<div class="h-10"></div>
+</main>
+<!-- Bottom Fixed CTA -->
+<div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background-light dark:from-background-dark via-background-light dark:via-background-dark to-transparent pt-8">
+<button class="w-full bg-primary hover:bg-primary/90 text-background-dark font-display font-bold text-lg py-4 rounded-xl shadow-lg flex items-center justify-center gap-3 transition-transform active:scale-95 mb-4">
+<span class="material-symbols-outlined font-bold">send</span>
+            Kartı Hazırla ve Paylaş
+        </button>
+</div>
+</body></html>

@@ -1,112 +1,105 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+import { MaterialIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import React from 'react';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-export default function TabTwoScreen() {
+import { useThemeColors } from '@/hooks/use-theme-color';
+
+export default function ExploreScreen() {
+  const colors = useThemeColors();
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <View className="flex-1 bg-background dark:bg-background-dark">
+      <SafeAreaView className="flex-1" edges={['top']}>
+        {/* Header Section */}
+        <View className="px-6 pt-2 pb-4">
+          <Text className="text-3xl font-bold text-foreground dark:text-foreground-dark mb-2">Keşfet</Text>
+          <Text className="text-foreground-muted dark:text-foreground-muted-dark text-base">Ramazan ruhunu yansıtan içerikler</Text>
+        </View>
+
+        {/* Search Bar */}
+        <View className="px-6 mb-6">
+          <View className="flex-row items-center bg-card dark:bg-card-dark rounded-xl px-4 py-3 border border-border dark:border-border-dark">
+            <MaterialIcons name="search" size={24} color={colors.textMuted} />
+            <TextInput
+              placeholder="İlahiler, dualar, menüler ara..."
+              placeholderTextColor={colors.textMuted}
+              className="flex-1 ml-3 text-foreground dark:text-foreground-dark text-base"
+            />
+          </View>
+        </View>
+
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ paddingBottom: 100 }}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Featured Card */}
+          <View className="px-6 mb-8">
+            <View className="h-48 rounded-2xl overflow-hidden relative">
+              <LinearGradient
+                colors={[colors.accent, colors.accentMuted]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                className="absolute inset-0"
+              />
+              <View className="absolute inset-0 bg-black/20" />
+
+              <View className="absolute bottom-0 left-0 right-0 p-5">
+                <View className="bg-white/20 self-start px-3 py-1 rounded-full mb-2 backdrop-blur-sm border border-white/10">
+                  <Text className="text-white text-xs font-bold uppercase tracking-wide">Günün Önerisi</Text>
+                </View>
+                <Text className="text-white text-2xl font-bold mb-1">Ramazan'ın Bereketi</Text>
+                <Text className="text-white/90 text-sm">Manevi atmosferi evinizde hissedin.</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Categories Grid */}
+          <View className="px-6 mb-8">
+            <Text className="text-lg font-bold text-foreground dark:text-foreground-dark mb-4">Kategoriler</Text>
+            <View className="flex-row flex-wrap justify-between gap-y-4">
+              <CategoryCard icon="menu-book" title="Hadisler" color="bg-indigo-500/10" iconColor="#a5b4fc" />
+              <CategoryCard icon="mosque" title="Camiler" color="bg-emerald-500/10" iconColor="#6ee7b7" />
+              <CategoryCard icon="restaurant-menu" title="İftar Menüleri" color="bg-orange-500/10" iconColor="#fdba74" />
+              <CategoryCard icon="queue-music" title="İlahiler" color="bg-rose-500/10" iconColor="#fda4af" />
+            </View>
+          </View>
+
+          {/* Popular Content */}
+          <View className="px-6">
+            <Text className="text-lg font-bold text-foreground dark:text-foreground-dark mb-4">Popüler Paylaşımlar</Text>
+            {[1, 2, 3].map((item) => (
+              <PopularItem key={item} colors={colors} />
+            ))}
+          </View>
+
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-});
+const CategoryCard = ({ icon, title, color, iconColor }: { icon: any, title: string, color: string, iconColor: string }) => (
+  <TouchableOpacity className="w-[48%] bg-card dark:bg-card-dark p-4 rounded-xl border border-border dark:border-border-dark active:opacity-80">
+    <View className={`w-10 h-10 rounded-full items-center justify-center mb-3 ${color}`}>
+      <MaterialIcons name={icon} size={20} color={iconColor} />
+    </View>
+    <Text className="text-foreground dark:text-foreground-dark font-bold">{title}</Text>
+  </TouchableOpacity>
+);
+
+const PopularItem = ({ colors }: { colors: any }) => (
+  <View className="flex-row items-center bg-card dark:bg-card-dark p-4 rounded-xl mb-3 border border-border dark:border-border-dark">
+    <View className="w-12 h-12 rounded-lg bg-background dark:bg-background-dark items-center justify-center mr-4">
+      <MaterialIcons name="bookmark" size={24} color={colors.accent} />
+    </View>
+    <View className="flex-1">
+      <Text className="text-foreground dark:text-foreground-dark font-bold text-base mb-1">Kadir Gecesi Duası</Text>
+      <Text className="text-foreground-muted dark:text-foreground-muted-dark text-xs">2.5k kişi görüntüledi</Text>
+    </View>
+    <MaterialIcons name="chevron-right" size={24} color={colors.textMuted} />
+  </View>
+);

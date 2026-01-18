@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ramadan Assistant - Favorilerim</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1754cf",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#111621",
+                        "antique-gold": "#C5A059",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display antialiased overflow-x-hidden">
+<div class="relative flex h-full min-h-screen w-full flex-col max-w-md mx-auto bg-background-light dark:bg-background-dark shadow-2xl">
+<div class="sticky top-0 z-50 flex items-center bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md p-4 pb-3 justify-between border-b border-gray-200 dark:border-gray-800">
+<button class="text-slate-900 dark:text-white flex items-center gap-1 hover:text-antique-gold dark:hover:text-antique-gold transition-colors group">
+<span class="material-symbols-outlined group-hover:-translate-x-1 transition-transform">arrow_back_ios_new</span>
+<span class="text-sm font-medium">Dashboard</span>
+</button>
+<h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight">Favorilerim</h2>
+<div class="w-8 flex justify-end">
+<button class="text-slate-900 dark:text-white hover:text-antique-gold transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<div class="px-4 py-4 sticky top-[61px] z-40 bg-background-light dark:bg-background-dark">
+<div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+<button class="shrink-0 rounded-full bg-antique-gold px-5 py-2 text-sm font-semibold text-white shadow-md shadow-antique-gold/20 transition-transform active:scale-95">
+                    Tümü
+                </button>
+<button class="shrink-0 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-5 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:border-antique-gold dark:hover:border-antique-gold transition-colors active:scale-95">
+                    Ayetler
+                </button>
+<button class="shrink-0 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-5 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:border-antique-gold dark:hover:border-antique-gold transition-colors active:scale-95">
+                    Motivasyon
+                </button>
+<button class="shrink-0 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-5 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:border-antique-gold dark:hover:border-antique-gold transition-colors active:scale-95">
+                    Menüler
+                </button>
+</div>
+</div>
+<div class="flex-1 flex flex-col gap-4 p-4 pt-0 pb-32">
+<div class="group relative flex flex-col gap-3 rounded-xl bg-white dark:bg-[#1a202e] p-5 shadow-sm border border-gray-100 dark:border-gray-800 hover:border-antique-gold/30 transition-all">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2">
+<span class="flex items-center justify-center size-6 rounded bg-antique-gold/10 text-antique-gold">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+</span>
+<span class="text-xs font-bold uppercase tracking-wider text-antique-gold">Ayet</span>
+</div>
+</div>
+<div class="space-y-2">
+<p class="text-xl font-serif text-slate-800 dark:text-slate-200 opacity-90 text-right font-medium leading-loose" dir="rtl" lang="ar">
+                        فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا
+                    </p>
+<p class="text-base text-slate-600 dark:text-slate-300 italic">
+                        "Şüphesiz güçlükle beraber bir kolaylık vardır."
+                    </p>
+<p class="text-xs font-medium text-slate-400">İnşirah Suresi, 5</p>
+</div>
+<div class="mt-2 flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3">
+<div class="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+<span>12 Ramazan</span>
+</div>
+<button class="flex items-center gap-1 text-slate-400 hover:text-red-500 transition-colors p-1 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20" title="Kaldır">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="group flex flex-col gap-3 rounded-xl bg-white dark:bg-[#1a202e] p-4 shadow-sm border border-gray-100 dark:border-gray-800 hover:border-antique-gold/30 transition-all">
+<div class="flex gap-4">
+<div class="relative size-20 shrink-0 overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
+<img class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Traditional Lentil Soup" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADJFIYielY1ZsNRKIPQR-UhPnbR1R1VpJaFstzv4UeTjquiwFup_lqarmZ84wJU1R4Akjhg5fUU4wP_2lgedjUJeYvZpBJHveb94kh_5nl9SQanE_tmZAkUSDD1MgZDjU2YAx1NqwlsoWwDKy4-4B5thZuAJUVZv1eNyyL2susk8A3eTIfOPpyCZWB58Pstd72qXbLWqfnrXp3n7urZP_AdK_l2AvjqAFKxJqfjz6W0Pgb_eNY1DLCCRAVJRbYrLTqhKGTawFhzDQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="text-xs font-bold uppercase tracking-wider text-antique-gold">Menü</span>
+</div>
+<h4 class="text-base font-bold text-slate-900 dark:text-white truncate">Geleneksel Mercimek Çorbası</h4>
+<p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">Limon ve kıtır ekmek ile servis edilir</p>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3 mt-1">
+<div class="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+<span>12 Ramazan</span>
+</div>
+<button class="flex items-center gap-1 text-slate-400 hover:text-red-500 transition-colors p-1 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20" title="Kaldır">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="group relative flex flex-col gap-3 rounded-xl bg-white dark:bg-[#1a202e] p-5 shadow-sm border border-gray-100 dark:border-gray-800 hover:border-antique-gold/30 transition-all">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2">
+<span class="flex items-center justify-center size-6 rounded bg-antique-gold/10 text-antique-gold">
+<span class="material-symbols-outlined text-[16px]">lightbulb</span>
+</span>
+<span class="text-xs font-bold uppercase tracking-wider text-antique-gold">Motivasyon</span>
+</div>
+</div>
+<div class="space-y-2">
+<h4 class="font-semibold text-slate-900 dark:text-white">Sabır Üzerine</h4>
+<p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        "Oruç sadece yemekten uzak durmak değil, ruhunu iyilikle beslemek ve sabrı öğrenmektir. Bugün küçük bir nezaket göster."
+                    </p>
+</div>
+<div class="mt-2 flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3">
+<div class="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+<span>11 Ramazan</span>
+</div>
+<button class="flex items-center gap-1 text-slate-400 hover:text-red-500 transition-colors p-1 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20" title="Kaldır">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="group flex flex-col gap-3 rounded-xl bg-white dark:bg-[#1a202e] p-4 shadow-sm border border-gray-100 dark:border-gray-800 hover:border-antique-gold/30 transition-all">
+<div class="flex gap-4">
+<div class="relative size-20 shrink-0 overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
+<img class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Pistachio Baklava" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxl9G89y8P_yB-WgmghJ4chK_8WzHu3SbRGTqgSRGeh8_xgXDrXyUmcCx9rOWVNUYjflveNocEYHdWPV-GNonFfkB_sIqOalHeq4gxdkYPa8swu9PnIo1e6s6FJ9uAHktAaqShQfKXgE_CoPlkrKt2QKz0_GB_StYckGgM1O35NjD8X46QdyOZ7MKExVA0qgANsFYSZNbMmqvRS1ulJSKDa4iXJPhPRhI7zWZfOkU3zVmINFA4zY1pyq8hQYC8wOgTc7XbkPtUa-I"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="text-xs font-bold uppercase tracking-wider text-antique-gold">Menü</span>
+</div>
+<h4 class="text-base font-bold text-slate-900 dark:text-white truncate">Fıstıklı Baklava</h4>
+<p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">Geleneksel şerbetli tatlı</p>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3 mt-1">
+<div class="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+<span>08 Ramazan</span>
+</div>
+<button class="flex items-center gap-1 text-slate-400 hover:text-red-500 transition-colors p-1 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20" title="Kaldır">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+
+</body></html>

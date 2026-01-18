@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Profil ve Ayarlar</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#b88a0a",
+                        "background-light": "#f8f7f5",
+                        "background-dark": "#0f172a", // Midnight Blue variant
+                        "surface-dark": "#1e293b",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+<!-- Top Navigation Bar -->
+<div class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+<div class="flex items-center p-4 justify-between max-w-md mx-auto">
+<div class="w-10">
+<span class="material-symbols-outlined cursor-pointer">arrow_back_ios</span>
+</div>
+<h1 class="text-lg font-bold leading-tight tracking-tight">Profil</h1>
+<div class="flex w-10 items-center justify-end">
+<button class="text-primary">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</div>
+</div>
+<main class="max-w-md mx-auto pb-20">
+<!-- Profile Header -->
+<div class="flex p-8 @container">
+<div class="flex w-full flex-col gap-4 items-center">
+<div class="flex gap-5 flex-col items-center">
+<div class="relative">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full min-h-32 w-32 ring-4 ring-primary/30 border-4 border-primary" data-alt="A smiling profile portrait of a man" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBm8VdkDdqsdGljEH4JKGem64InzV_vb7d6Tq2FEcPxNSl68GiLPjnHLk3wuDnBOb0E2PoMWOtfbhzzVtF2I0BAc4y0d9hLzq9quMUkiGS_SCpFGJK8huitp5JRZbPSrktw-R4AIFr_TVqzvWVDsAkbrDTqGY6IT1XFG2Ep8uIVKlT8YPK1ICm2VbjqtOKR4PKj5EkpUg2ULmdAPQ3s7v342uAxxxuceJofMoWIYmtVRJ7Rj6D2k-HLWbfwgxWNXZYyC3tMHcyG_40");'>
+</div>
+<div class="absolute bottom-1 right-1 bg-primary text-white p-1.5 rounded-full border-2 border-background-dark">
+<span class="material-symbols-outlined text-sm">edit</span>
+</div>
+</div>
+<div class="flex flex-col items-center justify-center">
+<p class="text-2xl font-bold leading-tight tracking-tight">Ahmet Yılmaz</p>
+<div class="flex items-center gap-1 mt-1 text-primary">
+<span class="material-symbols-outlined text-sm">location_on</span>
+<p class="text-sm font-medium">İstanbul, TR</p>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-xs mt-2 uppercase tracking-widest font-semibold">Üye: Mart 2024</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: Personalization -->
+<div class="px-4">
+<h3 class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider px-2 pb-3 pt-4">Kişiselleştirme</h3>
+<div class="bg-white dark:bg-surface-dark rounded-xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-800">
+<!-- List Item: Nutrition -->
+<div class="flex items-center gap-4 px-4 min-h-[72px] py-2 justify-between border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-11">
+<span class="material-symbols-outlined">restaurant</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-base font-semibold line-clamp-1">Beslenme Tercihleri</p>
+<p class="text-slate-500 dark:text-slate-400 text-xs line-clamp-1">Vegan, Glutensiz, AI Menü Ayarları</p>
+</div>
+</div>
+<div class="shrink-0 text-slate-400">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+<!-- List Item: Notifications -->
+<div class="flex items-center gap-4 px-4 min-h-[72px] py-2 justify-between border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-11">
+<span class="material-symbols-outlined">notifications_active</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-base font-semibold line-clamp-1">Bildirim Ayarları</p>
+<p class="text-slate-500 dark:text-slate-400 text-xs line-clamp-1">Ezan vakitleri ve hatırlatıcılar</p>
+</div>
+</div>
+<div class="shrink-0 text-slate-400">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+<!-- List Item: Language -->
+<div class="flex items-center gap-4 px-4 min-h-[72px] py-2 justify-between border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-11">
+<span class="material-symbols-outlined">language</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-base font-semibold line-clamp-1">Dil Seçimi</p>
+<p class="text-slate-500 dark:text-slate-400 text-xs line-clamp-1">Uygulama dili: Türkçe</p>
+</div>
+</div>
+<div class="shrink-0 text-slate-400 flex items-center gap-1">
+<span class="text-sm font-medium">TR</span>
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+<!-- List Item: Theme -->
+<div class="flex items-center gap-4 px-4 min-h-[72px] py-2 justify-between hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-11">
+<span class="material-symbols-outlined">dark_mode</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-base font-semibold line-clamp-1">Tema</p>
+<p class="text-slate-500 dark:text-slate-400 text-xs line-clamp-1">Koyu Tema Aktif</p>
+</div>
+</div>
+<div class="shrink-0">
+<!-- Simple Toggle Design -->
+<div class="w-12 h-6 bg-primary rounded-full relative shadow-inner">
+<div class="absolute right-0.5 top-0.5 bg-white w-5 h-5 rounded-full shadow"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: App Settings -->
+<div class="px-4 mt-6">
+<h3 class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider px-2 pb-3 pt-4">Hesap ve Güvenlik</h3>
+<div class="bg-white dark:bg-surface-dark rounded-xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-4 px-4 min-h-[60px] py-2 justify-between border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-slate-400">shield_person</span>
+<p class="text-base font-medium">Gizlilik Ayarları</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<div class="flex items-center gap-4 px-4 min-h-[60px] py-2 justify-between hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-slate-400">help_center</span>
+<p class="text-base font-medium">Yardım ve Destek</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- Footer Actions -->
+<div class="px-6 mt-10 flex flex-col gap-4">
+<button class="w-full bg-primary/10 hover:bg-primary/20 text-primary font-bold py-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">logout</span>
+                Oturumu Kapat
+            </button>
+<button class="w-full text-red-500/80 hover:text-red-500 text-sm font-semibold py-2 transition-colors">
+                Hesabı Kalıcı Olarak Sil
+            </button>
+<p class="text-center text-slate-500 dark:text-slate-500 text-xs mt-4">
+                Ramadan Assistant v2.4.0<br/>
+                Made with ❤️ for the community
+            </p>
+</div>
+</main>
+<!-- Bottom Navigation (Placeholder for App Context) -->
+<div class="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-background-dark/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-6 py-3 flex justify-between items-center max-w-md mx-auto shadow-lg">
+<div class="flex flex-col items-center text-slate-400">
+<span class="material-symbols-outlined">home</span>
+<span class="text-[10px] mt-1">Ana Sayfa</span>
+</div>
+<div class="flex flex-col items-center text-slate-400">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="text-[10px] mt-1">Menüler</span>
+</div>
+<div class="flex flex-col items-center text-slate-400">
+<span class="material-symbols-outlined">schedule</span>
+<span class="text-[10px] mt-1">Vakitler</span>
+</div>
+<div class="flex flex-col items-center text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">person</span>
+<span class="text-[10px] mt-1">Profil</span>
+</div>
+</div>
+</body></html>

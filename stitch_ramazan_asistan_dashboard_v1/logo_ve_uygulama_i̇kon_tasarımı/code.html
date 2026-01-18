@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f2b90d",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#181611",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #f2b90d 0%, #b88a06 100%);
+        }
+        .midnight-gradient {
+            background: linear-gradient(180deg, #1e1b2e 0%, #111019 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white">
+<!-- Top Navigation -->
+<div class="flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 justify-between sticky top-0 z-50">
+<div class="text-black dark:text-white flex size-12 shrink-0 items-center justify-center cursor-pointer">
+<span class="material-symbols-outlined">arrow_back</span>
+</div>
+<h2 class="text-black dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Logo ve Uygulama İkon Tasarımı</h2>
+<div class="flex w-12 items-center justify-end">
+<button class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 bg-transparent text-black dark:text-white gap-2 text-base font-bold leading-normal tracking-[0.015em] min-w-0 p-0">
+<span class="material-symbols-outlined">share</span>
+</button>
+</div>
+</div>
+<!-- Hero Content -->
+<div class="px-4 pt-6">
+<h1 class="text-black dark:text-white tracking-light text-[32px] font-bold leading-tight text-left pb-2">Ramazan Asistanı AI</h1>
+<p class="text-gray-600 dark:text-gray-400 text-base font-normal leading-normal pb-6">Premium ve ruhani bir estetikle tasarlanan modern marka kimliği.</p>
+</div>
+<!-- Main Icon Showcase -->
+<div class="px-4">
+<div class="relative w-full aspect-square rounded-xl midnight-gradient flex items-center justify-center shadow-2xl overflow-hidden border border-white/5">
+<!-- Subtle Geometric Pattern Overlay -->
+<div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, #f2b90d 1px, transparent 0); background-size: 24px 24px;"></div>
+<div class="relative flex flex-col items-center">
+<!-- Main Icon Construction -->
+<div class="w-48 h-48 relative">
+<!-- Crescent -->
+<div class="absolute inset-0 rounded-full border-[12px] border-primary border-r-transparent -rotate-45"></div>
+<!-- AI Spark -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+<span class="material-symbols-outlined text-primary !text-6xl drop-shadow-[0_0_15px_rgba(242,185,13,0.5)]">auto_awesome</span>
+</div>
+</div>
+</div>
+<div class="absolute bottom-6 left-6 right-6 flex justify-between items-end">
+<div class="bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-xs font-semibold tracking-wider text-primary uppercase">
+                    Core App Icon
+                </div>
+</div>
+</div>
+</div>
+<!-- Logo Variations Section -->
+<div class="mt-8">
+<h2 class="text-black dark:text-white text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-4">Logo Varyasyonları</h2>
+<div class="space-y-4 px-4">
+<!-- Variation 1: Dark Mode Full Wordmark -->
+<div class="bg-[#2a261c] p-8 rounded-xl flex items-center justify-center border border-white/5">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg gold-gradient flex items-center justify-center text-background-dark">
+<span class="material-symbols-outlined !text-3xl font-bold">dark_mode</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-bold tracking-tight text-white">Ramazan Asistanı</span>
+<span class="text-primary font-bold text-sm tracking-widest uppercase">AI</span>
+</div>
+</div>
+</div>
+<!-- Variation 2: Light Mode Alternative -->
+<div class="bg-white p-8 rounded-xl flex items-center justify-center shadow-sm border border-gray-100">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-background-dark flex items-center justify-center text-primary">
+<span class="material-symbols-outlined !text-3xl font-bold">auto_awesome</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-bold tracking-tight text-background-dark">Ramazan Asistanı</span>
+<span class="text-primary font-bold text-sm tracking-widest uppercase">AI</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Live Preview (Mockup) -->
+<div class="mt-8 px-4 pb-12">
+<h2 class="text-black dark:text-white text-[22px] font-bold leading-tight tracking-[-0.015em] pb-4">Gerçek Dünya Önizlemesi</h2>
+<div class="@container">
+<div class="w-full bg-center bg-no-repeat bg-cover flex flex-col justify-end overflow-hidden rounded-xl min-h-[500px] border border-white/5" data-alt="Smartphone home screen mockup with Ramadan Assistant icon" style='background-image: linear-gradient(to bottom, rgba(24,22,17,0.2), rgba(24,22,17,0.9)), url("https://lh3.googleusercontent.com/aida-public/AB6AXuD9dHDymnpItxDubaffurukLHJTGPNnBTNCFb0BTY97zarbXrbhH47RjeZHsP6t1tfNbHCCcuPmLGP2_oqiSlhaImeRnwy3bSBEzRZJP4uHrZRrbBEzfhPaKJgKUDMIULvW6fcUifIbTSJAEKexDxsBstRWo-f9MO9gHo9yVIEF1inIRkaowl0cu9C8k2wFIFDs4VXkPbjjVyO3A07YnUJhLaNKDsVa7CkVr0sQtB_wZ2N1y8YyHJpaCZ6uuRpzhkQAbzyHYuJX0jo");'>
+<div class="p-8">
+<div class="grid grid-cols-4 gap-6 mb-12">
+<!-- Simulated Icons -->
+<div class="flex flex-col items-center gap-2">
+<div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md"></div>
+<div class="w-10 h-1.5 bg-white/30 rounded-full"></div>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-16 h-16 rounded-2xl gold-gradient flex items-center justify-center shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined text-background-dark !text-3xl">dark_mode</span>
+</div>
+<div class="text-[10px] font-bold text-white uppercase tracking-tighter">Asistan</div>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md"></div>
+<div class="w-10 h-1.5 bg-white/30 rounded-full"></div>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md"></div>
+<div class="w-10 h-1.5 bg-white/30 rounded-full"></div>
+</div>
+</div>
+<!-- App Dock -->
+<div class="w-full bg-white/10 backdrop-blur-xl rounded-[32px] p-4 flex justify-around border border-white/10">
+<div class="size-14 rounded-2xl bg-white/20"></div>
+<div class="size-14 rounded-2xl bg-white/20"></div>
+<div class="size-14 rounded-2xl bg-white/20"></div>
+<div class="size-14 rounded-2xl bg-white/20"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Design Specs -->
+<div class="px-4 pb-20">
+<div class="bg-primary/10 border border-primary/20 rounded-xl p-6">
+<h3 class="text-primary font-bold text-lg mb-4">Tasarım Detayları</h3>
+<div class="grid grid-cols-2 gap-4 text-sm">
+<div>
+<span class="text-gray-500 block">Tipografi</span>
+<span class="text-black dark:text-white font-semibold">Manrope Bold / Regular</span>
+</div>
+<div>
+<span class="text-gray-500 block">Ana Renk</span>
+<span class="text-black dark:text-white font-semibold">Antique Gold (#f2b90d)</span>
+</div>
+<div>
+<span class="text-gray-500 block">Stil</span>
+<span class="text-black dark:text-white font-semibold">Modern Minimalist</span>
+</div>
+<div>
+<span class="text-gray-500 block">Platform</span>
+<span class="text-black dark:text-white font-semibold">iOS / Android</span>
+</div>
+</div>
+</div>
+</div>
+</body></html>

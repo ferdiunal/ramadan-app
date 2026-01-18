@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,100..900;1,100..900&amp;family=Noto+Sans:ital,wght@0,100..900;1,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#ecb613",
+              "background-light": "#f8f8f6",
+              "background-dark": "#181611",
+            },
+            fontFamily: {
+              "display": ["Noto Serif", "serif"],
+              "sans": ["Noto Sans", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            font-family: "Noto Serif", serif;
+        }
+        .bg-midnight-gradient {
+            background: linear-gradient(to bottom, #0a0a1a 0%, #181611 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-white font-display">
+<div class="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-midnight-gradient">
+<!-- TopAppBar (Skip Action) -->
+<div class="flex items-center p-4 pb-2 justify-end">
+<button class="flex items-center justify-end px-4 py-2 hover:opacity-80 transition-opacity">
+<p class="text-[#b9b29d] text-base font-bold leading-normal tracking-[0.015em] shrink-0">Atla</p>
+</button>
+</div>
+<!-- HeaderImage (Hero Illustration) -->
+<div class="flex-grow flex flex-col justify-center">
+<div class="@container px-4">
+<div class="relative w-full aspect-square max-w-[400px] mx-auto overflow-hidden rounded-full flex items-center justify-center">
+<!-- Illustrative Background using CSS gradients for depth -->
+<div class="absolute inset-0 bg-gradient-to-br from-[#1a1a2e] to-[#16213e] opacity-50"></div>
+<!-- Crescent Moon and Stars Representation -->
+<div class="relative z-10 w-full h-full flex items-center justify-center">
+<div class="w-64 h-64 bg-center bg-no-repeat bg-contain" data-alt="Golden crescent moon with glowing stars in night sky" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuChoBEVr_bi3RYAXASWzc2J9NQhy6d84VZU74Y7U_wMu91H2_CkkUWgbVhgUdU7Er239qTr1YDa8yqu5Ul8Hj5_ICw6k6HjGOROroajjBIHx3Cj0nZZiysRJifwoP6oxhpX-E2mctQCW06eK98pmaZAyeeyxoY1vl__w_qsoFtmCBXbu6AHo4yoW-KH5rsNg3uzUokBvXonrrLT5si91QxKmb77Qv0H5rHqL7BngEIsWtMsZWSm6sepyfo8_NDODmOTeoZqixGFs14");'>
+</div>
+</div>
+<!-- Subtle Glow Effect -->
+<div class="absolute w-64 h-64 bg-primary/10 blur-[100px] rounded-full"></div>
+</div>
+</div>
+<!-- HeadlineText -->
+<div class="px-6 pt-10">
+<h1 class="text-white tracking-tight text-[32px] font-bold leading-tight text-center">
+                    Ramazan Yolculuğunuza Hoş Geldiniz
+                </h1>
+</div>
+<!-- BodyText -->
+<div class="px-8 pt-4">
+<p class="text-[#b9b29d] text-lg font-normal leading-relaxed text-center opacity-90">
+                    Maneviyatınızı güçlendirecek dualar ve doğru namaz vakitleriyle Ramazan'ın huzurunu hissedin.
+                </p>
+</div>
+</div>
+<!-- Footer Area -->
+<div class="flex flex-col gap-6 p-6 pb-12">
+<!-- PageIndicators -->
+<div class="flex w-full flex-row items-center justify-center gap-3 py-2">
+<div class="h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_8px_rgba(236,182,19,0.5)]"></div>
+<div class="h-2.5 w-2.5 rounded-full bg-[#544d3b]"></div>
+<div class="h-2.5 w-2.5 rounded-full bg-[#544d3b]"></div>
+</div>
+<!-- Primary Action Button -->
+<button class="w-full bg-primary text-[#181611] font-bold text-lg py-4 rounded-xl shadow-lg active:scale-[0.98] transition-all">
+                Sonraki
+            </button>
+</div>
+</div>
+</body></html>

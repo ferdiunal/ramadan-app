@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ecb613",
+                        "background-dark": "#0a0906",
+                        "surface-dark": "#1a1812",
+                        "surface-accent": "#262218",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .custom-toggle:checked + .toggle-dot {
+            transform: translateX(20px);
+            background-color: #0a0906;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-dark min-h-screen text-white font-display selection:bg-primary/30">
+<header class="sticky top-0 z-50 flex items-center bg-background-dark/90 backdrop-blur-xl px-4 py-4 border-b border-white/5">
+<div class="flex size-10 items-center justify-center rounded-full active:bg-white/10 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-white">arrow_back_ios_new</span>
+</div>
+<h1 class="text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">Bildirim ve Ezan Ayarları</h1>
+</header>
+<main class="max-w-lg mx-auto pb-32">
+<div class="px-4 pt-6 pb-2">
+<h3 class="text-primary text-[11px] font-bold uppercase tracking-[0.1em] mb-3 ml-1">Bildirim Sesi Tercihi</h3>
+<div class="grid grid-cols-3 gap-1 bg-surface-dark p-1 rounded-2xl border border-white/5">
+<button class="flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl text-[11px] font-bold bg-primary text-background-dark transition-all">
+<span class="material-symbols-outlined text-lg">notifications</span>
+<span>Standart</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl text-[11px] font-bold text-gray-400 active:bg-white/5 transition-all">
+<span class="material-symbols-outlined text-lg">mosque</span>
+<span>Ezan Sesi</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl text-[11px] font-bold text-gray-400 active:bg-white/5 transition-all">
+<span class="material-symbols-outlined text-lg">notifications_off</span>
+<span>Sessiz</span>
+</button>
+</div>
+</div>
+<div class="h-6"></div>
+<div class="px-4 mb-4">
+<h3 class="text-white text-lg font-bold leading-tight tracking-tight">Vakit Bildirimleri</h3>
+</div>
+<div class="space-y-px">
+<div class="group">
+<div class="bg-surface-dark/50 active:bg-surface-accent px-4 py-4 flex items-center justify-between transition-colors border-y border-white/[0.03]">
+<div class="flex flex-col gap-1">
+<span class="text-white font-semibold text-base">İmsak</span>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
+<span class="text-primary text-[10px] font-bold uppercase tracking-wider">Vaktinde</span>
+<span class="material-symbols-outlined text-[12px] text-primary">expand_more</span>
+</div>
+<span class="text-gray-500 text-[11px] font-medium">Ezan Sesi</span>
+</div>
+</div>
+<div class="flex items-center gap-5">
+<span class="material-symbols-outlined text-gray-500 text-xl cursor-pointer hover:text-primary transition-colors">tune</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer custom-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-gray-700 rounded-full peer-checked:bg-primary transition-colors"></div>
+<div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full transition-all peer-checked:translate-x-5 peer-checked:bg-background-dark shadow-sm"></div>
+</label>
+</div>
+</div>
+</div>
+<div class="group">
+<div class="bg-surface-dark/50 active:bg-surface-accent px-4 py-4 flex items-center justify-between transition-colors border-b border-white/[0.03]">
+<div class="flex flex-col gap-1">
+<span class="text-white font-semibold text-base">Güneş</span>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
+<span class="text-primary text-[10px] font-bold uppercase tracking-wider">15 dk önce</span>
+<span class="material-symbols-outlined text-[12px] text-primary">expand_more</span>
+</div>
+<span class="text-gray-500 text-[11px] font-medium">Standart</span>
+</div>
+</div>
+<div class="flex items-center gap-5">
+<span class="material-symbols-outlined text-gray-500 text-xl cursor-pointer">tune</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer custom-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-gray-700 rounded-full peer-checked:bg-primary transition-colors"></div>
+<div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full transition-all peer-checked:translate-x-5 peer-checked:bg-background-dark shadow-sm"></div>
+</label>
+</div>
+</div>
+</div>
+<div class="group">
+<div class="bg-surface-dark/50 active:bg-surface-accent px-4 py-4 flex items-center justify-between transition-colors border-b border-white/[0.03]">
+<div class="flex flex-col gap-1">
+<span class="text-white font-semibold text-base">Öğle</span>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
+<span class="text-primary text-[10px] font-bold uppercase tracking-wider">Vaktinde</span>
+<span class="material-symbols-outlined text-[12px] text-primary">expand_more</span>
+</div>
+<span class="text-gray-500 text-[11px] font-medium">Ezan Sesi</span>
+</div>
+</div>
+<div class="flex items-center gap-5">
+<span class="material-symbols-outlined text-gray-500 text-xl cursor-pointer">tune</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer custom-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-gray-700 rounded-full peer-checked:bg-primary transition-colors"></div>
+<div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full transition-all peer-checked:translate-x-5 peer-checked:bg-background-dark shadow-sm"></div>
+</label>
+</div>
+</div>
+</div>
+<div class="group">
+<div class="bg-surface-dark/50 active:bg-surface-accent px-4 py-4 flex items-center justify-between transition-colors border-b border-white/[0.03]">
+<div class="flex flex-col gap-1">
+<span class="text-white font-semibold text-base">İkindi</span>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
+<span class="text-primary text-[10px] font-bold uppercase tracking-wider">Vaktinde</span>
+<span class="material-symbols-outlined text-[12px] text-primary">expand_more</span>
+</div>
+<span class="text-gray-500 text-[11px] font-medium">Ezan Sesi</span>
+</div>
+</div>
+<div class="flex items-center gap-5">
+<span class="material-symbols-outlined text-gray-500 text-xl cursor-pointer">tune</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer custom-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-gray-700 rounded-full peer-checked:bg-primary transition-colors"></div>
+<div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full transition-all peer-checked:translate-x-5 peer-checked:bg-background-dark shadow-sm"></div>
+</label>
+</div>
+</div>
+</div>
+<div class="group">
+<div class="bg-surface-dark/50 active:bg-surface-accent px-4 py-4 flex items-center justify-between transition-colors border-b border-white/[0.03]">
+<div class="flex flex-col gap-1">
+<span class="text-primary font-bold text-base">Akşam</span>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
+<span class="text-primary text-[10px] font-bold uppercase tracking-wider">Vaktinde</span>
+<span class="material-symbols-outlined text-[12px] text-primary">expand_more</span>
+</div>
+<span class="text-gray-500 text-[11px] font-medium">Ezan Sesi</span>
+</div>
+</div>
+<div class="flex items-center gap-5">
+<span class="material-symbols-outlined text-gray-500 text-xl cursor-pointer">tune</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer custom-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-gray-700 rounded-full peer-checked:bg-primary transition-colors"></div>
+<div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full transition-all peer-checked:translate-x-5 peer-checked:bg-background-dark shadow-sm"></div>
+</label>
+</div>
+</div>
+</div>
+<div class="group">
+<div class="bg-surface-dark/50 active:bg-surface-accent px-4 py-4 flex items-center justify-between transition-colors border-b border-white/[0.03]">
+<div class="flex flex-col gap-1">
+<span class="text-white font-semibold text-base">Yatsı</span>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
+<span class="text-primary text-[10px] font-bold uppercase tracking-wider">30 dk önce</span>
+<span class="material-symbols-outlined text-[12px] text-primary">expand_more</span>
+</div>
+<span class="text-gray-500 text-[11px] font-medium">Standart</span>
+</div>
+</div>
+<div class="flex items-center gap-5">
+<span class="material-symbols-outlined text-gray-500 text-xl cursor-pointer">tune</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer custom-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-gray-700 rounded-full peer-checked:bg-primary transition-colors"></div>
+<div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full transition-all peer-checked:translate-x-5 peer-checked:bg-background-dark shadow-sm"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<div class="px-6 py-8 text-center">
+<p class="text-gray-500 text-xs leading-relaxed">
+                Bildirim ayarları cihazınızın sistem ayarlarına bağlıdır. <br/>Ezan sesi için sesin açık olduğundan emin olun.
+            </p>
+</div>
+<div class="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background-dark via-background-dark to-transparent max-w-lg mx-auto">
+<button class="w-full flex items-center justify-center gap-3 bg-primary text-background-dark font-bold py-4 px-6 rounded-2xl shadow-2xl shadow-primary/20 active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined">notification_important</span>
+<span>Test Bildirimi Gönder</span>
+</button>
+</div>
+</main>
+<div class="fixed top-0 right-0 -z-10 w-64 h-64 bg-primary/10 blur-[100px] rounded-full opacity-40"></div>
+<div class="fixed bottom-40 left-0 -z-10 w-64 h-64 bg-primary/10 blur-[100px] rounded-full opacity-40"></div>
+
+</body></html>

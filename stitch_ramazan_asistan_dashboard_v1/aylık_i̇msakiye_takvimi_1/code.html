@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Aylık İmsakiye Takvimi</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f4d125",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#181711",
+                        "surface-dark": "#221f10",
+                        "border-dark": "#393628",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for the table */
+        .imsakiye-table::-webkit-scrollbar {
+            height: 4px;
+        }
+        .imsakiye-table::-webkit-scrollbar-track {
+            background: #181711;
+        }
+        .imsakiye-table::-webkit-scrollbar-thumb {
+            background: #393628;
+            border-radius: 10px;
+        }
+        /* Sticky first column styling */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            background-color: inherit;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white min-h-screen">
+<div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden max-w-md mx-auto border-x border-border-dark/30">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 bg-background-light dark:bg-background-dark/95 backdrop-blur-md">
+<div class="flex items-center p-4 pb-2 justify-between">
+<div class="text-slate-700 dark:text-white flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-surface-dark transition-colors cursor-pointer">
+<span class="material-symbols-outlined">arrow_back_ios</span>
+</div>
+<h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center">Ramazan İmsakiyesi</h2>
+<div class="flex items-center justify-end gap-1 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+<span class="material-symbols-outlined text-primary text-sm">location_on</span>
+<p class="text-primary text-sm font-bold leading-normal">İstanbul</p>
+</div>
+</div>
+<!-- SearchBar Area -->
+<div class="px-4 py-2">
+<label class="flex flex-col min-w-40 h-11 w-full">
+<div class="flex w-full flex-1 items-stretch rounded-xl h-full shadow-sm">
+<div class="text-slate-400 dark:text-[#bab59c] flex border-none bg-slate-100 dark:bg-surface-dark items-center justify-center pl-4 rounded-l-xl" data-icon="MagnifyingGlass">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-r-xl text-slate-900 dark:text-white focus:outline-0 focus:ring-0 border-none bg-slate-100 dark:bg-surface-dark focus:border-none h-full placeholder:text-slate-400 dark:placeholder:text-[#bab59c] px-3 text-sm font-normal leading-normal" placeholder="Gün veya tarih ara..."/>
+</div>
+</label>
+</div>
+<!-- Tabs -->
+<div class="mt-2">
+<div class="flex border-b border-slate-200 dark:border-border-dark px-4 gap-6 overflow-x-auto no-scrollbar">
+<a class="flex flex-col items-center justify-center border-b-[3px] border-primary text-primary pb-3 pt-2 whitespace-nowrap" href="#">
+<p class="text-sm font-bold tracking-tight">Hicri 1445</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-[#bab59c] pb-3 pt-2 whitespace-nowrap" href="#">
+<p class="text-sm font-bold tracking-tight">Miladi 2024</p>
+</a>
+</div>
+</div>
+</header>
+<!-- Main Content: Timetable -->
+<main class="flex-1 overflow-hidden flex flex-col">
+<div class="flex items-center justify-between px-4 pt-6 pb-2">
+<h3 class="text-slate-900 dark:text-white text-lg font-bold leading-tight">Ramazan Ayı Çizelgesi</h3>
+<span class="material-symbols-outlined text-slate-400 dark:text-primary cursor-pointer">calendar_month</span>
+</div>
+<!-- Table Wrapper for Horizontal Scroll -->
+<div class="imsakiye-table overflow-x-auto w-full">
+<div class="min-w-[600px]">
+<!-- Table Header -->
+<div class="grid grid-cols-8 bg-slate-50 dark:bg-surface-dark/50 border-y border-slate-200 dark:border-border-dark sticky top-0 z-20">
+<div class="col-span-2 sticky-col bg-slate-50 dark:bg-surface-dark/50 py-3 px-4 text-xs font-bold text-slate-500 dark:text-[#bab59c] uppercase tracking-wider">Gün / Tarih</div>
+<div class="py-3 px-1 text-center text-xs font-bold text-slate-500 dark:text-[#bab59c] uppercase tracking-wider">İmsak</div>
+<div class="py-3 px-1 text-center text-xs font-bold text-slate-500 dark:text-[#bab59c] uppercase tracking-wider">Güneş</div>
+<div class="py-3 px-1 text-center text-xs font-bold text-slate-500 dark:text-[#bab59c] uppercase tracking-wider">Öğle</div>
+<div class="py-3 px-1 text-center text-xs font-bold text-slate-500 dark:text-[#bab59c] uppercase tracking-wider">İkindi</div>
+<div class="py-3 px-1 text-center text-xs font-bold text-slate-500 dark:text-[#bab59c] uppercase tracking-wider font-bold text-primary">Akşam</div>
+<div class="py-3 px-1 text-center text-xs font-bold text-slate-500 dark:text-[#bab59c] uppercase tracking-wider">Yatsı</div>
+</div>
+<!-- Table Rows -->
+<div class="flex flex-col">
+<!-- Row 1 -->
+<div class="grid grid-cols-8 border-b border-slate-100 dark:border-border-dark/50 hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors">
+<div class="col-span-2 sticky-col py-4 px-4 flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white">1. Gün</span>
+<span class="text-[11px] text-slate-500 dark:text-[#bab59c]">11 Mart Pzt</span>
+</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">05:42</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">07:05</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">13:12</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">16:45</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-primary">19:15</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">20:32</div>
+</div>
+<!-- Row 2 -->
+<div class="grid grid-cols-8 border-b border-slate-100 dark:border-border-dark/50 hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors">
+<div class="col-span-2 sticky-col py-4 px-4 flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white">2. Gün</span>
+<span class="text-[11px] text-slate-500 dark:text-[#bab59c]">12 Mart Sal</span>
+</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">05:40</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">07:03</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">13:12</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">16:46</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-primary">19:16</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">20:33</div>
+</div>
+<!-- Row 3 (Today Highlight) -->
+<div class="grid grid-cols-8 border-y-2 border-primary bg-primary/5 shadow-[0_0_15px_rgba(244,209,37,0.1)] relative z-10">
+<div class="col-span-2 sticky-col py-4 px-4 flex flex-col bg-primary/10">
+<div class="flex items-center gap-1">
+<span class="text-sm font-bold text-primary uppercase text-[10px] bg-primary text-black px-1 rounded-sm mr-1">Bugün</span>
+<span class="text-sm font-bold text-slate-900 dark:text-white">3. Gün</span>
+</div>
+<span class="text-[11px] text-slate-700 dark:text-primary/80 font-semibold">13 Mart Çar</span>
+</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-white">05:39</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-white">07:02</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-white">13:11</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-white">16:47</div>
+<div class="py-4 px-1 text-center text-sm font-black tabular-nums text-primary text-base">19:17</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-white">20:34</div>
+</div>
+<!-- Row 4 -->
+<div class="grid grid-cols-8 border-b border-slate-100 dark:border-border-dark/50 hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors">
+<div class="col-span-2 sticky-col py-4 px-4 flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white">4. Gün</span>
+<span class="text-[11px] text-slate-500 dark:text-[#bab59c]">14 Mart Per</span>
+</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">05:37</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">07:00</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">13:11</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">16:48</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-primary">19:18</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">20:35</div>
+</div>
+<!-- Row 5 -->
+<div class="grid grid-cols-8 border-b border-slate-100 dark:border-border-dark/50 hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors">
+<div class="col-span-2 sticky-col py-4 px-4 flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white">5. Gün</span>
+<span class="text-[11px] text-slate-500 dark:text-[#bab59c]">15 Mart Cum</span>
+</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">05:35</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">06:58</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">13:11</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">16:49</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-primary">19:19</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">20:36</div>
+</div>
+<!-- Row 6 -->
+<div class="grid grid-cols-8 border-b border-slate-100 dark:border-border-dark/50 hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors">
+<div class="col-span-2 sticky-col py-4 px-4 flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white">6. Gün</span>
+<span class="text-[11px] text-slate-500 dark:text-[#bab59c]">16 Mart Cmt</span>
+</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">05:33</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">06:57</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">13:11</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">16:50</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-primary">19:21</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">20:38</div>
+</div>
+<!-- Row 7 -->
+<div class="grid grid-cols-8 border-b border-slate-100 dark:border-border-dark/50 hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors">
+<div class="col-span-2 sticky-col py-4 px-4 flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white">7. Gün</span>
+<span class="text-[11px] text-slate-500 dark:text-[#bab59c]">17 Mart Paz</span>
+</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">05:31</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">06:55</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">13:10</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">16:51</div>
+<div class="py-4 px-1 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-primary">19:22</div>
+<div class="py-4 px-1 text-center text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">20:39</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Scroll Indicator -->
+<div class="flex justify-center p-2 opacity-30">
+<div class="flex gap-1 items-center">
+<span class="material-symbols-outlined text-xs">arrow_back</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Tabloyu kaydırın</span>
+<span class="material-symbols-outlined text-xs">arrow_forward</span>
+</div>
+</div>
+<!-- Quick Actions -->
+<div class="p-4 grid grid-cols-2 gap-4 mt-auto border-t border-slate-200 dark:border-border-dark bg-slate-50 dark:bg-surface-dark/20">
+<button class="flex items-center justify-center gap-2 bg-slate-200 dark:bg-surface-dark text-slate-900 dark:text-white py-3 px-4 rounded-xl font-bold text-sm transition-all active:scale-95">
+<span class="material-symbols-outlined text-[20px]">share</span>
+                    Paylaş
+                </button>
+<button class="flex items-center justify-center gap-2 bg-primary text-background-dark py-3 px-4 rounded-xl font-bold text-sm transition-all active:scale-95">
+<span class="material-symbols-outlined text-[20px]">notifications_active</span>
+                    Hatırlatıcılar
+                </button>
+</div>
+</main>
+<!-- Bottom Tab Bar (iOS Style) -->
+<nav class="flex justify-around items-center border-t border-slate-200 dark:border-border-dark bg-background-light dark:bg-background-dark py-2 pb-6 px-2">
+<div class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
+<span class="material-symbols-outlined">mosque</span>
+<span class="text-[10px] font-medium">Vakitler</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined font-bold">event_note</span>
+<span class="text-[10px] font-bold">İmsakiye</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="text-[10px] font-medium">Kuran</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
+<span class="material-symbols-outlined">explore</span>
+<span class="text-[10px] font-medium">Kıble</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-medium">Ayarlar</span>
+</div>
+</nav>
+</div>
+</body></html>

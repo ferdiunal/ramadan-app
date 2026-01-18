@@ -1,0 +1,38 @@
+import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
+import { getApp, getApps, initializeApp } from 'firebase/app';
+import { getAuth, initializeAuth } from 'firebase/auth';
+// @ts-ignore
+import { getReactNativePersistence } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
+
+// TODO: Replace the following with your app's Firebase project configuration
+// See: https://firebase.google.com/docs/web/setup#config-object
+const firebaseConfig = {
+    apiKey: "AIzaSyDWoRu1fwjubWBbR5dRhP-R4kTHrdsWMpQ",
+    authDomain: "ramadanapp-d5e4a.firebaseapp.com",
+    projectId: "ramadanapp-d5e4a",
+    storageBucket: "ramadanapp-d5e4a.firebasestorage.app",
+    messagingSenderId: "96225242289",
+    appId: "1:96225242289:web:d2eb93e97739d1cca10690",
+    measurementId: "G-546EMK43CT"
+};
+
+// Initialize Firebase
+let app;
+let auth;
+
+if (getApps().length === 0) {
+    app = initializeApp(firebaseConfig);
+    // @ts-ignore
+    auth = initializeAuth(app, {
+        persistence: getReactNativePersistence(ReactNativeAsyncStorage)
+    });
+} else {
+    app = getApp();
+    auth = getAuth(app);
+}
+
+// Initialize Firestore
+const db = getFirestore(app);
+
+export { auth, db };

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#b88a0a",
+              "background-light": "#f8f7f5",
+              "background-dark": "#221d10",
+            },
+            fontFamily: {
+              "display": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .selected-card {
+        border: 2px solid #b88a0a;
+        background-color: rgba(184, 138, 10, 0.1);
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-900 dark:text-white min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<div class="sticky top-0 z-50 flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 justify-between border-b border-gray-200 dark:border-gray-800">
+<div class="text-primary flex size-12 shrink-0 items-center justify-start cursor-pointer">
+<span class="material-symbols-outlined text-[28px]">arrow_back_ios</span>
+</div>
+<h2 class="text-gray-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-12">Beslenme Tercihleri</h2>
+</div>
+<div class="flex-1 overflow-y-auto pb-32">
+<!-- HeadlineText -->
+<div class="px-4 pt-6 pb-2">
+<h2 class="text-gray-900 dark:text-white tracking-tight text-[28px] font-bold leading-tight text-left">
+                Kişiselleştirilmiş Menü Deneyimi
+            </h2>
+</div>
+<!-- BodyText -->
+<div class="px-4 pb-4">
+<p class="text-gray-600 dark:text-gray-300 text-base font-normal leading-relaxed">
+                Beslenme tercihlerinizi belirleyerek AI asistanınızın size en uygun Ramazan menüsünü oluşturmasına yardımcı olun.
+            </p>
+</div>
+<!-- SectionHeader: Diet Style -->
+<div class="px-4 pt-4 pb-2">
+<h3 class="text-gray-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
+                Beslenme Tarzı
+            </h3>
+</div>
+<!-- ImageGrid / Selection Tiles -->
+<div class="grid grid-cols-2 gap-3 p-4">
+<div class="relative bg-white dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700 flex flex-col gap-3 rounded-xl justify-end p-4 aspect-square selected-card shadow-sm">
+<div class="absolute top-3 right-3 text-primary">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<div class="mb-auto">
+<span class="material-symbols-outlined text-primary text-4xl">restaurant</span>
+</div>
+<p class="text-gray-900 dark:text-white text-base font-bold leading-tight">Hepçil</p>
+</div>
+<div class="bg-white dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700 flex flex-col gap-3 rounded-xl justify-end p-4 aspect-square shadow-sm">
+<div class="mb-auto">
+<span class="material-symbols-outlined text-gray-400 text-4xl">eco</span>
+</div>
+<p class="text-gray-900 dark:text-white text-base font-bold leading-tight">Vejetaryen</p>
+</div>
+<div class="bg-white dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700 flex flex-col gap-3 rounded-xl justify-end p-4 aspect-square shadow-sm">
+<div class="mb-auto">
+<span class="material-symbols-outlined text-gray-400 text-4xl">psychiatry</span>
+</div>
+<p class="text-gray-900 dark:text-white text-base font-bold leading-tight">Vegan</p>
+</div>
+<div class="bg-white dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700 flex flex-col gap-3 rounded-xl justify-end p-4 aspect-square shadow-sm">
+<div class="mb-auto">
+<span class="material-symbols-outlined text-gray-400 text-4xl">no_food</span>
+</div>
+<p class="text-gray-900 dark:text-white text-base font-bold leading-tight">Glutensiz</p>
+</div>
+<div class="bg-white dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700 flex flex-col gap-3 rounded-xl justify-end p-4 aspect-square shadow-sm">
+<div class="mb-auto">
+<span class="material-symbols-outlined text-gray-400 text-4xl">health_metrics</span>
+</div>
+<p class="text-gray-900 dark:text-white text-base font-bold leading-tight">Diyabetik Dostu</p>
+</div>
+<div class="bg-white dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700 flex flex-col gap-3 rounded-xl justify-end p-4 aspect-square shadow-sm">
+<div class="mb-auto">
+<span class="material-symbols-outlined text-gray-400 text-4xl">fitness_center</span>
+</div>
+<p class="text-gray-900 dark:text-white text-base font-bold leading-tight">Düşük Kalorili</p>
+</div>
+</div>
+<!-- SectionHeader: Allergies -->
+<div class="px-4 pt-6 pb-2">
+<h3 class="text-gray-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
+                Alerjileriniz
+            </h3>
+<p class="text-gray-500 text-sm mt-1">Lütfen varsa alerjiniz olan gıdaları seçin.</p>
+</div>
+<!-- Allergy Selection Chips -->
+<div class="flex flex-wrap gap-2 px-4 py-2">
+<div class="bg-primary/20 border border-primary text-primary px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
+                Kuruyemiş <span class="material-symbols-outlined text-xs">close</span>
+</div>
+<div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-full text-sm font-medium">
+                Süt Ürünleri
+            </div>
+<div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-full text-sm font-medium">
+                Deniz Ürünleri
+            </div>
+<div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-full text-sm font-medium">
+                Soya
+            </div>
+<div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-full text-sm font-medium">
+                Yumurta
+            </div>
+<div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-full text-sm font-medium">
+                Hardal
+            </div>
+</div>
+</div>
+<!-- Sticky Footer Button -->
+<div class="fixed bottom-0 left-0 w-full p-6 bg-gradient-to-t from-background-light dark:from-background-dark via-background-light dark:via-background-dark to-transparent">
+<button class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">save</span>
+            Tercihleri Kaydet
+        </button>
+</div>
+</body></html>

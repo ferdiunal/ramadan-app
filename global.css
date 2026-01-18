@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --color-background: #FFFFFF;
+        --color-surface: #F8FAFC;
+        --color-card: #FFFFFF;
+        --color-card-elevated: #F1F5F9;
+
+        --color-foreground: #0F172A;
+        --color-foreground-muted: #64748B;
+        --color-foreground-subtle: #94A3B8;
+
+        --color-accent: #B8860B;
+        --color-accent-light: #DAA520;
+        --color-accent-muted: #D4AF37;
+
+        --color-primary: #1E40AF;
+        --color-primary-foreground: #FFFFFF;
+
+        --color-secondary: #F1F5F9;
+        --color-secondary-foreground: #475569;
+
+        --color-border: #E2E8F0;
+        --color-border-muted: #F1F5F9;
+
+        --color-success: #16A34A;
+        --color-warning: #D97706;
+        --color-error: #DC2626;
+        --color-info: #0284C7;
+
+        --color-tabbar: #FFFFFF;
+        --color-tabbar-active: #B8860B;
+        --color-tabbar-inactive: #64748B;
+    }
+
+    .dark {
+        --color-background: #0F172A;
+        --color-surface: #1E293B;
+        --color-card: #1E293B;
+        --color-card-elevated: #334155;
+
+        --color-foreground: #F8FAFC;
+        --color-foreground-muted: #94A3B8;
+        --color-foreground-subtle: #64748B;
+
+        --color-accent: #D4AF37;
+        --color-accent-light: #F4D03F;
+        --color-accent-muted: #B8860B;
+
+        --color-primary: #3B82F6;
+        --color-primary-foreground: #FFFFFF;
+
+        --color-secondary: #334155;
+        --color-secondary-foreground: #E2E8F0;
+
+        --color-border: #334155;
+        --color-border-muted: #1E293B;
+
+        --color-success: #22C55E;
+        --color-warning: #F59E0B;
+        --color-error: #EF4444;
+        --color-info: #38BDF8;
+
+        --color-tabbar: #1E293B;
+        --color-tabbar-active: #D4AF37;
+        --color-tabbar-inactive: #94A3B8;
+    }
+}
