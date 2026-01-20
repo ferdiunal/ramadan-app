@@ -2,7 +2,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useThemeColors } from '@/hooks/use-theme-color';
@@ -38,21 +38,59 @@ export default function ExploreScreen() {
         >
           {/* Featured Card */}
           <View className="px-6 mb-8">
-            <View className="h-48 rounded-2xl overflow-hidden relative">
-              <LinearGradient
-                colors={[colors.accent, colors.accentMuted]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                className="absolute inset-0"
-              />
-              <View className="absolute inset-0 bg-black/20" />
+            {/* Dış Çerçeve ve Gölge */}
+            <View
+              className="rounded-3xl overflow-hidden shadow-sm bg-[#FFFBF0]"
+              style={{
+                shadowColor: "#B45309",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.2,
+                shadowRadius: 8,
+                elevation: 5
+              }}
+            >
+              {/* Altın Çerçeve Efekti - Dış */}
+              <View className="m-1 rounded-[20px] border-2 border-[#D4AF37]/40 relative overflow-hidden">
+                <LinearGradient
+                  colors={['#FFF9E6', '#FFEDB5', '#FDE68A']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  className="absolute inset-0"
+                />
 
-              <View className="absolute bottom-0 left-0 right-0 p-5">
-                <View className="bg-white/20 self-start px-3 py-1 rounded-full mb-2 backdrop-blur-sm border border-white/10">
-                  <Text className="text-white text-xs font-bold uppercase tracking-wide">Günün Önerisi</Text>
+                {/* İç İnce Çizgi Efekti */}
+                <View className="m-1 rounded-2xl border border-[#B45309]/10 p-4 relative">
+
+                  {/* Header: Badge & Image */}
+                  <View className="flex-row justify-between items-start mb-2">
+                    {/* Sol Üst Badge */}
+                    <View className="bg-[#B45309] px-4 py-1.5 rounded-full shadow-sm z-10 self-start">
+                      <Text className="text-white text-[10px] font-bold uppercase tracking-widest">GÜNÜN ÖNERİSİ</Text>
+                    </View>
+
+                    {/* Sağ Üst Görsel (Absolute yerine flex içinde sağda) */}
+                    <View className="absolute -right-16 -top-[3.3rem] w-44 h-44 opacity-100 z-0">
+                      <Image
+                        source={require('@/assets/images/ramadan-lantern.png')}
+                        className="w-full h-full scale-[1.2]"
+                        resizeMode="contain"
+                      />
+                    </View>
+                  </View>
+
+                  {/* Content */}
+                  <View className="mt-4 pr-16 z-10">
+                    <Text className="text-[#5D320C] text-2xl font-bold mb-2 tracking-tight">Ramazan'ın Bereketi</Text>
+                    <Text className="text-[#78350F] text-xs leading-5 font-medium mb-5">
+                      Manevi atmosferi evinizde hissedin. Bu özel günlerde dua, ibadet ve paylaşma ruhunu yaşamak için ipuçları ve öneriler.
+                    </Text>
+                  </View>
+
+                  {/* Button */}
+                  <TouchableOpacity className="bg-[#B45309] w-full py-3.5 rounded-xl items-center shadow-md active:opacity-90 border-b-4 border-[#92400E]">
+                    <Text className="text-[#FFFBEB] font-bold text-sm tracking-wide shadow-sm">Daha Fazla Oku</Text>
+                  </TouchableOpacity>
                 </View>
-                <Text className="text-white text-2xl font-bold mb-1">Ramazan'ın Bereketi</Text>
-                <Text className="text-white/90 text-sm">Manevi atmosferi evinizde hissedin.</Text>
               </View>
             </View>
           </View>
