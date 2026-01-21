@@ -12,8 +12,7 @@ interface PrayerCardProps {
 export const PrayerCard = ({ title, time, icon, isActive, colors }: PrayerCardProps) => {
     if (isActive) {
         return (
-            <View style={[styles.activeCard, { backgroundColor: colors.accent, borderColor: colors['accent-light'] }]}>
-                {/* <LinearGradient colors={['rgba(0,0,0,0.1)', 'transparent']} style={StyleSheet.absoluteFill} /> */}
+            <View style={[styles.activeCard, { backgroundColor: colors.accent, borderColor: colors.accent }]}>
                 <Text style={[styles.activeTitle, { color: colors.background }]}>{title.toUpperCase()}</Text>
                 <Text style={[styles.activeTime, { color: colors.background }]}>{time}</Text>
                 <View style={styles.iconContainer}>

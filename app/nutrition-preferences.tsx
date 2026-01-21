@@ -1,10 +1,12 @@
+import { PageHeader } from "@/components/PageHeader";
+import { SharedHeader } from "@/components/shared-header";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/firebaseConfig";
 import { useNutritionConfig } from "@/hooks/use-nutrition-config";
 import { useThemeColors } from "@/hooks/use-theme-color";
 import { router } from "expo-router";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { ArrowLeft, Check, CheckCircle2, X } from "lucide-react-native";
+import { Check, CheckCircle2, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -65,15 +67,11 @@ export default function NutritionPreferencesScreen() {
             <SafeAreaView className="flex-1" edges={['top']}>
 
                 {/* Header */}
-                <View className="flex-row items-center justify-between px-4 py-3 border-b border-border dark:border-border-dark bg-background dark:bg-background-dark">
-                    <TouchableOpacity
-                        onPress={() => router.back()}
-                        className="w-10 h-10 items-center justify-center -ml-2"
-                    >
-                        <ArrowLeft size={24} color={colors.accent} />
-                    </TouchableOpacity>
-                    <Text className="text-foreground dark:text-foreground-dark text-lg font-bold flex-1 text-center pr-8">Beslenme Tercihleri</Text>
-                </View>
+                <SharedHeader />
+                <PageHeader
+                    title="Beslenme Tercihleri"
+                    className="border-b border-border dark:border-border-dark bg-background dark:bg-background-dark"
+                />
 
                 <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 120 }}>
 

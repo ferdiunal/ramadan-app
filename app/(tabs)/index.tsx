@@ -3,7 +3,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router } from "expo-router";
-import { CalendarDays, CloudSun, Fingerprint, MapPin as MapPinLucide, Moon as MoonLucide, RotateCcw, Sparkles, Sun, Sunset, Wand2 } from "lucide-react-native";
+import { CalendarDays, CloudSun, Fingerprint, MapPin as MapPinLucide, Moon as MoonLucide, RotateCcw, Sparkles, Sun, Sunset } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { FlatList, Image, ImageBackground, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,6 +16,7 @@ import { db } from "@/firebaseConfig";
 import { doc, getDoc } from "firebase/firestore";
 
 import { PrayerCard } from "@/components/PrayerCard";
+import { DailyQuote } from "@/components/daily-quote";
 import { useDhikr } from "@/hooks/use-dhikr";
 import { useLocation } from "@/hooks/use-location";
 import { usePrayerTimes } from "@/hooks/use-prayer-times";
@@ -49,7 +50,7 @@ export default function DashboardScreen() {
     }
   }, [user]);
 
-  const { prayerTimes, nextPrayer, rawTimes, hijriDate, ramadanStatus, tomorrowPrayerTimes } = usePrayerTimes(profile?.coordinates?.latitude, profile?.coordinates?.longitude);
+  const { prayerTimes, nextPrayer, rawTimes, hijriDate, ramadanStatus, tomorrowPrayerTimes, specialDay } = usePrayerTimes(profile?.coordinates?.latitude, profile?.coordinates?.longitude);
 
   // Ramazan sayacı (canlı güncelleme için)
   const ramadanCountdown = useRamadanCountdown(profile?.coordinates?.latitude, profile?.coordinates?.longitude);
@@ -117,6 +118,15 @@ export default function DashboardScreen() {
     { key: 'tomorrow_yatsi', baseKey: 'yatsi', title: 'Yatsı', day: 'Yarın', icon: MoonLucide },
   ] as const;
 
+  // Şimdiki zamanı al (render sırasında taze olması için)
+  const now = new Date();
+
+  // Yatsıdan sonra mı kontrolü
+  const isAfterIsha = rawTimes && now > rawTimes.isha;
+
+  // Listeyi filtrele: Yatsıdan sonraysa sadece yarını göster, değilse sadece bugünü göster
+  const displayedPrayers = isAfterIsha ? PRAYER_LIST.slice(6) : PRAYER_LIST.slice(0, 6);
+
   const prayerListRef = useRef<FlatList>(null);
 
   // Aktif kartın indexini hesapla
@@ -126,17 +136,11 @@ export default function DashboardScreen() {
     const baseIdx = PRAYER_KEYS.indexOf(nextPrayer as any);
     if (baseIdx === -1) return -1;
 
-    const now = new Date();
-    // Eğer şu an Yatsı'dan sonraysa (veya gece yarısından sonra ama imsaktan önce değilse, ki o zaman gün dönmüş olur)
-    // Basit mantık: rawTimes bugünün vakitleri. 
-    // Eğer now > rawTimes.isha -> O zaman biz bugünün sonundayız, sıradaki vakit yarının listesinde olmalı.
-    // Ancak nextPrayer 'imsak' dönecektir.
-
-    if (now > rawTimes.isha) {
-      // Gece yarısına kadar olan süre: Yarın listesinden göster
-      return baseIdx + 6;
-    }
-
+    // Her iki durumda da (Bugün veya Yarın listesi),
+    // nextPrayer'ın PRAYER_KEYS içindeki indexi
+    // görüntülenen listedeki index ile eşleşir.
+    // Örnek: isAfterIsha = true -> Liste Yarın -> nextPrayer = imsak (idx 0) -> Liste[0] = Yarın İmsak
+    // Örnek: isAfterIsha = false -> Liste Bugün -> nextPrayer = ikindi (idx 3) -> Liste[3] = Bugün İkindi
     return baseIdx;
   })();
 
@@ -193,35 +197,47 @@ export default function DashboardScreen() {
             </TouchableOpacity>
           </Link>
 
-          {/* Eid Special Banner */}
-          {/* ... keep existing ... */}
-          <Link href="/eid-greeting" asChild>
-            <TouchableOpacity className="mx-6 mb-6 rounded-2xl overflow-hidden relative h-28 justify-center border border-accent/30 dark:border-accent-dark/30">
-              <ImageBackground
-                source={{ uri: "https://lh3.googleusercontent.com/aida-public/AB6AXuAhckWUha9sDkLESHMagm7f_sSZTRiR6yZdYeIxgLgArAs4Nv4cjwvED7bogTOQgOZTx88st2VRzv-prBl68ylUZynU46zH0CNHO9ccU7yCGATASXPnxqcNfwR3E8BrHO6uJg3eG3w7JNHUz99z0wGfKPiaZWxsqRf0_T1Ik5t6ybUkC7sFglfri80Jpz_QpgnW5sc6tzvKg1SdikVNaXlJz4luuQQ5zcHjxZLHCciwRDOMTCDVy-6ILsZ7EfaSrkcvKxUw-S3HGN8" }}
-                className="absolute inset-0 opacity-60"
-                resizeMode="cover"
-              />
-              <LinearGradient
-                colors={['rgba(15, 23, 42, 0.9)', 'transparent']}
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 0.5 }}
-                className="absolute inset-0"
-              />
-              <View className="px-6 flex-row items-center justify-between">
-                <View>
-                  <View className="flex-row items-center gap-2 mb-1">
-                    <Sparkles size={14} color={colors.accent} />
-                    <Text className="text-accent dark:text-accent-dark font-bold text-xs uppercase tracking-widest">BAYRAM ÖZEL</Text>
+          {/* Special Day Banner (Dynamic) */}
+          {specialDay && (
+            <Link href="/eid-greeting" asChild>
+              <TouchableOpacity className="mx-6 mb-6 rounded-2xl overflow-hidden relative h-28 justify-center border border-accent/30 dark:border-accent-dark/30">
+                <ImageBackground
+                  source={{ uri: "https://lh3.googleusercontent.com/aida-public/AB6AXuAhckWUha9sDkLESHMagm7f_sSZTRiR6yZdYeIxgLgArAs4Nv4cjwvED7bogTOQgOZTx88st2VRzv-prBl68ylUZynU46zH0CNHO9ccU7yCGATASXPnxqcNfwR3E8BrHO6uJg3eG3w7JNHUz99z0wGfKPiaZWxsqRf0_T1Ik5t6ybUkC7sFglfri80Jpz_QpgnW5sc6tzvKg1SdikVNaXlJz4luuQQ5zcHjxZLHCciwRDOMTCDVy-6ILsZ7EfaSrkcvKxUw-S3HGN8" }}
+                  className="absolute inset-0 opacity-60"
+                  resizeMode="cover"
+                />
+                <LinearGradient
+                  colors={['rgba(15, 23, 42, 0.9)', 'transparent']}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                  className="absolute inset-0"
+                />
+                <View className="px-6 flex-row items-center justify-between">
+                  <View>
+                    <View className="flex-row items-center gap-2 mb-1">
+                      <Sparkles size={14} color={colors.accent} />
+                      <Text className="text-accent dark:text-accent-dark font-bold text-xs uppercase tracking-widest">
+                        {specialDay.includes("Bayram") ? "BAYRAM ÖZEL" :
+                          specialDay.includes("Kandil") || specialDay.includes("Kadir") ? "KANDİL ÖZEL" :
+                            specialDay.includes("Yılbaşı") ? "YENİ YIL" : "ÖZEL GÜN"}
+                      </Text>
+                    </View>
+                    <Text className="text-foreground dark:text-foreground-dark font-bold text-xl leading-snug">
+                      {specialDay.includes("Ramazan Bayramı") ? "Ramazan Bayramınız\nMübarek Olsun" :
+                        specialDay.includes("Kurban Bayramı") ? "Kurban Bayramınız\nMübarek Olsun" :
+                          specialDay.includes("Kandil") ? `${specialDay}niz\nMübarek Olsun` :
+                            specialDay === "Kadir Gecesi" ? "Kadir Geceniz\nMübarek Olsun" :
+                              specialDay === "Aşure Günü" ? "Aşure Gününüz\nMübarek Olsun" :
+                                `${specialDay}\nMübarek Olsun`}
+                    </Text>
                   </View>
-                  <Text className="text-foreground dark:text-foreground-dark font-bold text-xl leading-snug">Ramazan Bayramınız{'\n'}Mübarek Olsun</Text>
+                  <View className="bg-accent dark:bg-accent-dark rounded-full p-2.5 shadow-lg">
+                    <MaterialIcons name="arrow-forward" size={20} color={colors.background} />
+                  </View>
                 </View>
-                <View className="bg-accent dark:bg-accent-dark rounded-full p-2.5 shadow-lg">
-                  <MaterialIcons name="arrow-forward" size={20} color={colors.background} />
-                </View>
-              </View>
-            </TouchableOpacity>
-          </Link>
+              </TouchableOpacity>
+            </Link>
+          )}
 
           {/* Circular Timer Section */}
           <View className="items-center justify-center py-4 mb-6 relative">
@@ -314,8 +330,7 @@ export default function DashboardScreen() {
           </View>
 
           {/* AI Manevi Rehber Card */}
-          {/* ... keep existing ... */}
-          <View className="mx-6 mb-8 rounded-[32px] p-[1px] relative">
+          {/* <View className="mx-6 mb-8 rounded-[32px] p-[1px] relative">
             <LinearGradient
               colors={['rgba(59, 130, 246, 0.2)', 'rgba(168, 85, 247, 0.1)']}
               className="absolute inset-0 rounded-[32px]"
@@ -340,28 +355,12 @@ export default function DashboardScreen() {
                 </TouchableOpacity>
               </View>
             </View>
-          </View>
+          </View> */}
 
           {/* Motivation Widget */}
           {/* ... keep existing ... */}
-          <View className="mx-6 mb-8 bg-card dark:bg-card-dark rounded-[32px] p-6 border border-border dark:border-border-dark shadow-lg relative overflow-hidden">
-            <View className="absolute top-4 right-4 opacity-10">
-              <Sparkles size={80} color={colors.accent} />
-            </View>
-            <View className="flex-row items-center gap-2 mb-3">
-              <View className="w-1 h-4 bg-accent dark:bg-accent-dark rounded-full" />
-              <Text className="text-accent dark:text-accent-dark text-xs font-bold uppercase tracking-widest">GÜNÜN MOTİVASYONU</Text>
-            </View>
-            <Text className="text-foreground dark:text-foreground-dark text-xl font-medium leading-relaxed mb-4 italic">
-              "Niyetin temizse, yolun daima aydınlıktır. Sabret, şükret ve seyret."
-            </Text>
-            <View className="flex-row items-center justify-between">
-              <Text className="text-foreground-muted dark:text-foreground-muted-dark text-xs font-medium">Mevlana Celaleddin Rumi</Text>
-              <TouchableOpacity className="bg-accent/10 dark:bg-accent-dark/10 p-2 rounded-full border border-accent/20 dark:border-accent-dark/20">
-                <MaterialIcons name="share" size={18} color={colors.accent} />
-              </TouchableOpacity>
-            </View>
-          </View>
+          {/* Motivation Widget */}
+          <DailyQuote />
 
           {/* Prayer Times Horizontal Scroll */}
           <View className="pl-6 mb-8">
@@ -377,10 +376,10 @@ export default function DashboardScreen() {
 
             <FlatList
               ref={prayerListRef}
-              data={PRAYER_LIST}
+              data={displayedPrayers}
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingRight: 24, paddingTop: 16, paddingBottom: 16, gap: 12 }}
+              contentContainerStyle={{ paddingRight: 24, paddingTop: 16, paddingBottom: 16, paddingLeft: 4, gap: 12 }}
               keyExtractor={(item) => item.key}
               renderItem={({ item, index }) => {
                 const Icon = item.icon;

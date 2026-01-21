@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { SharedHeader } from "@/components/shared-header";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/firebaseConfig";
 import { useMonthlyImsakiye } from "@/hooks/use-monthly-imsakiye";
@@ -282,9 +283,12 @@ export default function CalendarScreen() {
 
     return (
         <View className="flex-1 bg-background dark:bg-background-dark">
-            <SafeAreaView className="flex-1 px-4 pt-2" edges={['top']}>
-                {/* Header Section */}
-                <View className="flex-row justify-between items-center mb-6 px-2">
+            <SafeAreaView className="flex-1" edges={['top']}>
+                {/* Shared Header */}
+                <SharedHeader />
+
+                {/* Calendar Header Section */}
+                <View className="flex-row justify-between items-center mb-6 px-6">
                     {/* Sol Ok */}
                     <TouchableOpacity
                         onPress={handlePrevMonth}
@@ -342,7 +346,7 @@ export default function CalendarScreen() {
                     ListHeaderComponent={renderHeader}
                     keyExtractor={(item) => item.date.toISOString()}
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ paddingBottom: 100 }}
+                    contentContainerStyle={{ paddingBottom: 100, paddingHorizontal: 16 }}
                     stickyHeaderIndices={[0]}
                     onScrollToIndexFailed={onScrollToIndexFailed}
                 />

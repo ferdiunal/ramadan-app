@@ -1,9 +1,10 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { ArrowLeft, ArrowUp, Check, CheckCircle2, HeartPulse, Leaf, Minus, Plus, ShoppingCart, Sparkles, Timer, UserCircle, Utensils } from "lucide-react-native";
+import { ArrowLeft, ArrowUp, Check, CheckCircle2, HeartPulse, Leaf, Minus, Plus, ShoppingCart, Sparkles, Timer, Utensils } from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { SharedHeader } from "@/components/shared-header";
 import { useThemeColors } from "@/hooks/use-theme-color";
 
 // --- Mock Data ---
@@ -190,15 +191,13 @@ export default function KitchenScreen() {
     return (
         <View className="flex-1 bg-background dark:bg-background-dark">
             <SafeAreaView className="flex-1" edges={['top']}>
-                {/* Header */}
-                <View className="px-6 pt-2 pb-6 flex-row justify-between items-center bg-background dark:bg-background-dark z-10 sticky">
-                    <View>
-                        <Text className="text-2xl font-bold tracking-tight text-foreground dark:text-foreground-dark">Mutfak & AI</Text>
-                        <Text className="text-xs text-foreground-muted dark:text-foreground-muted-dark mt-1">Ramazan Asistanınız</Text>
-                    </View>
-                    <TouchableOpacity className="p-2 rounded-full bg-card dark:bg-card-dark border border-border dark:border-border-dark">
-                        <UserCircle size={24} color={colors.accent} />
-                    </TouchableOpacity>
+                {/* Shared Header */}
+                <SharedHeader />
+
+                {/* Page Title */}
+                <View className="px-6 pb-4">
+                    <Text className="text-2xl font-bold tracking-tight text-foreground dark:text-foreground-dark">Mutfak & AI</Text>
+                    <Text className="text-xs text-foreground-muted dark:text-foreground-muted-dark mt-1">Ramazan Asistanınız</Text>
                 </View>
 
                 <ScrollView contentContainerStyle={{ paddingBottom: 100 }} className="px-5" showsVerticalScrollIndicator={false}>

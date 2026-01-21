@@ -11,6 +11,12 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
     const insets = useSafeAreaInsets();
     const colors = useThemeColors();
 
+    // Hide tab bar on specific routes
+    const currentRoute = state.routes[state.index];
+    if (currentRoute?.name === 'qibla') {
+        return null;
+    }
+
     return (
         <View style={[styles.container, { bottom: Platform.OS === 'ios' ? insets.bottom : 20 }]}>
             <View style={[styles.content, { backgroundColor: colors.tabbar }]}>

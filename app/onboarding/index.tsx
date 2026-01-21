@@ -85,14 +85,14 @@ export default function OnboardingScreen() {
                         <View className="flex-1 items-center justify-center px-6">
 
                             {/* Image Section */}
-                            <View className="w-full aspect-square max-w-[340px] mb-8 relative items-center justify-center">
+                            <View className="w-full aspect-square max-w-[500px] mb-8 relative items-center justify-center">
                                 {/* Glow Effect */}
                                 <View className="absolute inset-0 bg-accent/10 dark:bg-accent-dark/10 blur-[80px] rounded-full" />
 
                                 <View className="relative w-full h-full overflow-hidden rounded-[40px] bg-card/50 dark:bg-card-dark/50 border border-border dark:border-border-dark items-center justify-center shadow-2xl">
                                     <Image
                                         source={{ uri: item.image }}
-                                        className="w-full h-full opacity-90"
+                                        className="w-full h-full"
                                         resizeMode="contain"
                                     />
                                 </View>

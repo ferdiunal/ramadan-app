@@ -11,15 +11,31 @@ import "../global.css";
 
 import { AuthProvider } from "@/context/AuthContext";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { migrationService } from "../services/migration.service";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
+
+// Configure splash screen animation
+SplashScreen.setOptions({
+  duration: 1000,
+  fade: true,
+});
 
 export default function RootLayout() {
   const { colorScheme } = useColorScheme();
 
   useEffect(() => {
-    SplashScreen.hideAsync();
+    const initApp = async () => {
+      try {
+        await migrationService.migrateIfNeeded();
+      } catch (e) {
+        console.error(e);
+      } finally {
+        await SplashScreen.hideAsync();
+      }
+    };
+    initApp();
   }, []);
 
   const isDark = colorScheme === "dark";
@@ -39,6 +55,7 @@ export default function RootLayout() {
                 <Stack.Screen name="eid-greeting" options={{ headerShown: false }} />
                 <Stack.Screen name="eid-card-maker" options={{ headerShown: false }} />
                 <Stack.Screen name="notifications" options={{ headerShown: false }} />
+                <Stack.Screen name="special-messages" options={{ headerShown: false }} />
                 <Stack.Screen name="+not-found" />
               </Stack>
               <StatusBar style={isDark ? "light" : "dark"} />

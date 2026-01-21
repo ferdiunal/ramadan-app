@@ -1,12 +1,9 @@
 import FloatingTabBar from '@/components/ui/FloatingTabBar';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Tabs } from 'expo-router';
 import { Calendar, Compass, House, Utensils } from 'lucide-react-native';
 import React from 'react';
 
 export default function TabLayout() {
-    const { colorScheme } = useColorScheme();
-
     return (
         <Tabs
             tabBar={(props) => <FloatingTabBar {...props} />}
@@ -35,13 +32,19 @@ export default function TabLayout() {
                 }}
             />
             <Tabs.Screen
+                name="qibla"
+                options={{
+                    title: 'Kıble',
+                    tabBarIcon: ({ color }) => <Compass size={28} color={color} />,
+                }}
+            />
+            <Tabs.Screen
                 name="calendar"
                 options={{
                     title: 'Takvim',
                     tabBarIcon: ({ color }) => <Calendar size={28} color={color} />,
                 }}
             />
-
         </Tabs>
     );
 }

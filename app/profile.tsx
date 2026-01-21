@@ -6,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
 import { ArrowLeft, Bell, ChevronRight, Edit3, Globe, HelpCircle, LogOut, Mail, MapPin, Moon, Shield, Smartphone, Utensils, X } from "lucide-react-native";
 import { useState } from "react";
-import { Image, Modal, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Image, Modal, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const USER_AVATAR = "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&auto=format&fit=crop&q=60";
@@ -14,10 +14,54 @@ const USER_AVATAR = "https://images.unsplash.com/photo-1472099645785-5658abf4ff4
 export default function ProfileScreen() {
     const { colorScheme, toggleColorScheme } = useColorScheme();
     const colors = useThemeColors();
-    const { user } = useAuth();
+    const { user, logout, deleteAccount } = useAuth();
     const [avatar, setAvatar] = useState(USER_AVATAR);
     const [language, setLanguage] = useState('Türkçe');
     const [modalVisible, setModalVisible] = useState(false);
+
+    const handleLogout = () => {
+        Alert.alert(
+            'Oturumu Kapat',
+            'Oturumunuzu kapatmak istediğinizden emin misiniz?',
+            [
+                { text: 'İptal', style: 'cancel' },
+                {
+                    text: 'Oturumu Kapat',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await logout();
+                            router.replace('/onboarding');
+                        } catch (error) {
+                            Alert.alert('Hata', 'Oturum kapatılırken bir hata oluştu.');
+                        }
+                    }
+                }
+            ]
+        );
+    };
+
+    const handleDeleteAccount = () => {
+        Alert.alert(
+            'Hesabı Sil',
+            'Bu işlem geri alınamaz! Hesabınızı ve tüm verilerinizi kalıcı olarak silmek istediğinizden emin misiniz?',
+            [
+                { text: 'İptal', style: 'cancel' },
+                {
+                    text: 'Kalıcı Olarak Sil',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await deleteAccount();
+                            router.replace('/onboarding');
+                        } catch (error) {
+                            Alert.alert('Hata', 'Hesap silinirken bir hata oluştu. Lütfen önce tekrar giriş yapın.');
+                        }
+                    }
+                }
+            ]
+        );
+    };
 
     const pickImage = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -236,12 +280,18 @@ export default function ProfileScreen() {
 
                     {/* Bottom Actions */}
                     <View className="px-6 mt-10 gap-4">
-                        <TouchableOpacity className="w-full bg-secondary dark:bg-secondary-dark border border-border dark:border-border-dark py-4 rounded-2xl flex-row items-center justify-center gap-2 shadow-sm">
+                        <TouchableOpacity
+                            onPress={handleLogout}
+                            className="w-full bg-secondary dark:bg-secondary-dark border border-border dark:border-border-dark py-4 rounded-2xl flex-row items-center justify-center gap-2 shadow-sm"
+                        >
                             <LogOut size={20} color={colors.accent} />
                             <Text className="text-accent dark:text-accent-dark font-bold text-base">Oturumu Kapat</Text>
                         </TouchableOpacity>
 
-                        <TouchableOpacity className="w-full py-2 items-center">
+                        <TouchableOpacity
+                            onPress={handleDeleteAccount}
+                            className="w-full py-2 items-center"
+                        >
                             <Text className="text-error dark:text-error-dark font-semibold text-sm">Hesabı Kalıcı Olarak Sil</Text>
                         </TouchableOpacity>
 

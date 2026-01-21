@@ -7,6 +7,7 @@
 
 import {
     getHijriDate,
+    getIslamicSpecialDay,
     getRamadanStatus,
     type HijriDate,
     type RamadanStatus
@@ -39,6 +40,9 @@ export interface UsePrayerTimesResult {
 
     /** Ramazan durumu */
     ramadanStatus: RamadanStatus | null;
+
+    /** Özel dini gün (e.g. "Ramazan Bayramı 1. Gün", "Kadir Gecesi") */
+    specialDay: string | null;
 
     /** Miladi tarih (formatlanmış) */
     gregorianDate: string | null;
@@ -86,6 +90,7 @@ export function usePrayerTimes(
     const [nextPrayer, setNextPrayer] = useState<keyof PrayerTimesResult | null>(null);
     const [hijriDate, setHijriDate] = useState<HijriDate | null>(null);
     const [ramadanStatus, setRamadanStatus] = useState<RamadanStatus | null>(null);
+    const [specialDay, setSpecialDay] = useState<string | null>(null);
     const [gregorianDate, setGregorianDate] = useState<string | null>(null);
     const [timeToIftar, setTimeToIftar] = useState<string | null>(null);
     const [timeToImsak, setTimeToImsak] = useState<string | null>(null);
@@ -129,6 +134,10 @@ export function usePrayerTimes(
             // Ramazan durumu
             const ramadan = getRamadanStatus(now);
             setRamadanStatus(ramadan);
+
+            // Özel gün kontrolü
+            const todaySpecial = getIslamicSpecialDay(now);
+            setSpecialDay(todaySpecial);
 
             // Kalan süre hesaplamaları
             updateCountdowns(now, detailed.rawTimes);
@@ -237,6 +246,7 @@ export function usePrayerTimes(
         nextPrayer,
         hijriDate,
         ramadanStatus,
+        specialDay,
         gregorianDate,
         timeToIftar,
         timeToImsak,

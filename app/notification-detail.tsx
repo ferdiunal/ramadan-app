@@ -1,17 +1,21 @@
+import { PageHeader } from "@/components/PageHeader";
+import { SharedHeader } from "@/components/shared-header";
+import { useNotificationSettings, type PrayerTimeKey } from "@/hooks/use-notification-settings";
 import { useThemeColors } from "@/hooks/use-theme-color";
 import { router, useLocalSearchParams } from "expo-router";
-import { ArrowLeft, Bell, Check, Clock, Music, Volume2 } from "lucide-react-native";
-import { useState } from "react";
+import { Bell, Check, Clock, Music, Volume2 } from "lucide-react-native";
+import { useEffect, useState } from "react";
 import { ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function NotificationDetailScreen() {
     const { id, label } = useLocalSearchParams<{ id: string, label: string }>();
     const colors = useThemeColors();
+    const { getSetting, updateSetting } = useNotificationSettings();
 
-    // Mock State - in a real app this would come from a context or store based on 'id'
-    const [offset, setOffset] = useState('0'); // 0 = Vaktinde
-    const [sound, setSound] = useState('ezan');
+    // Local state for editing
+    const [offset, setOffset] = useState('0');
+    const [sound, setSound] = useState<'standard' | 'ezan' | 'silent'>('standard');
     const [vibration, setVibration] = useState(true);
 
     const OFFSETS = [
@@ -24,12 +28,29 @@ export default function NotificationDetailScreen() {
     const SOUNDS = [
         { id: 'standard', label: 'Standart', icon: Bell },
         { id: 'ezan', label: 'Ezan Sesi', icon: Volume2 },
-        { id: 'silent', label: 'Sessiz', icon: Music }, // Using Music as generic sound icon or BellOff
+        { id: 'silent', label: 'Sessiz', icon: Music },
     ];
 
-    const handleSave = () => {
-        // Save logic here
-        router.back();
+    useEffect(() => {
+        if (id) {
+            const setting = getSetting(id);
+            if (setting) {
+                setOffset(setting.offset.toString());
+                setSound(setting.sound);
+                setVibration(setting.vibration);
+            }
+        }
+    }, [id, getSetting]);
+
+    const handleSave = async () => {
+        if (id) {
+            await updateSetting(id as PrayerTimeKey, {
+                offset: parseInt(offset, 10),
+                sound: sound as any,
+                vibration,
+            });
+            router.back();
+        }
     };
 
     return (
@@ -37,15 +58,11 @@ export default function NotificationDetailScreen() {
             <SafeAreaView className="flex-1" edges={['top']}>
 
                 {/* Header */}
-                <View className="flex-row items-center justify-between px-4 py-3 border-b border-border dark:border-border-dark bg-background dark:bg-background-dark">
-                    <TouchableOpacity
-                        onPress={() => router.back()}
-                        className="w-10 h-10 items-center justify-center -ml-2"
-                    >
-                        <ArrowLeft size={24} color={colors.accent} />
-                    </TouchableOpacity>
-                    <Text className="text-foreground dark:text-foreground-dark text-lg font-bold flex-1 text-center pr-8">{label} Ayarları</Text>
-                </View>
+                <SharedHeader />
+                <PageHeader
+                    title={`${label} Ayarları`}
+                    className="border-b border-border dark:border-border-dark bg-background dark:bg-background-dark"
+                />
 
                 <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }}>
 
@@ -89,7 +106,7 @@ export default function NotificationDetailScreen() {
                                 return (
                                     <TouchableOpacity
                                         key={item.id}
-                                        onPress={() => setSound(item.id)}
+                                        onPress={() => setSound(item.id as any)}
                                         className={`flex-row items-center justify-between p-4 active:bg-secondary/10 dark:active:bg-secondary-dark/10 ${index !== SOUNDS.length - 1 ? 'border-b border-border/50 dark:border-border-dark/50' : ''}`}
                                     >
                                         <View className="flex-row items-center gap-3">
