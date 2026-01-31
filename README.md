@@ -1,50 +1,79 @@
-# Welcome to your Expo app 👋
+# Ramazan Asistanı 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Bu proje, [`create-expo-app`](https://www.npmjs.com/package/create-expo-app) ile oluşturulmuş bir [Expo](https://expo.dev) projesidir. Modern teknolojiler kullanılarak geliştirilmiş, kapsamlı bir Ramazan ve ibadet takip uygulamasıdır.
 
-## Get started
+## 📸 Ekran Görüntüleri
 
-1. Install dependencies
+<div style="display: flex; flex-direction: row; overflow-x: auto; gap: 10px;">
+  <img src="./assets/screenshots/onboarding-1.png" alt="Karşılama" height="400" />
+  <img src="./assets/screenshots/onboarding-2.png" alt="AI Asistanı" height="400" />
+  <img src="./assets/screenshots/onboarding-3.png" alt="Organizasyon" height="400" />
+  <img src="./assets/screenshots/dashboard.png" alt="Dashboard" height="400" />
+</div>
 
-   ```bash
-   npm install
-   ```
+## 🚀 Özellikler
 
-2. Start the app
+- **Namaz Vakitleri**: `adhan` kütüphanesi ile hassas namaz vakti hesaplamaları.
+- **Konum Bazlı Hizmetler**: Bulunduğunuz konuma göre özelleştirilmiş veriler.
+- **Bildirimler**: İftar ve sahur vakti hatırlatmaları.
+- **Veri Depolama**: `expo-sqlite` ve `firebase` ile güvenli veri yönetimi.
+- **Modern Arayüz**: `nativewind` (Tailwind CSS) ile şık ve kullanıcı dostu tasarım.
+- **Harita Entegrasyonu**: Cami ve kıble bulma özellikleri için harita desteği.
+- **Durum Yönetimi**: `zustand` ile performanslı state yönetimi.
 
-   ```bash
-   npx expo start
-   ```
+## 🛠 Kullanılan Teknolojiler
 
-In the output, you'll find options to open the app in a
+- **Core**: React Native, Expo, TypeScript
+- **Styling**: NativeWind (Tailwind CSS)
+- **State Management**: Zustand
+- **Backend/Service**: Firebase, SQLite
+- **Navigation**: Expo Router (Dosya tabanlı yönlendirme)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
+## 🏁 Başlangıç
+
+Projeyi yerel ortamınızda çalıştırmak için aşağıdaki adımları izleyin.
+
+### 1. Bağımlılıkları Yükleyin
+
+```bash
+npm install
+```
+
+### 2. Uygulamayı Başlatın
+
+```bash
+npx expo start
+```
+
+Komut çalıştıktan sonra terminal çıktısında şu seçenekleri göreceksiniz:
+
+- [Development build](https://docs.expo.dev/develop/development-builds/introduction/)
 - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- [Expo Go](https://expo.dev/go), hızlı denemeler için sandbox ortamı.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 📱 Geliştirme
 
-## Get a fresh project
+Geliştirmeye başlamak için **app** dizinindeki dosyaları düzenleyebilirsiniz. Bu proje [dosya tabanlı yönlendirme (file-based routing)](https://docs.expo.dev/router/introduction) kullanmaktadır.
 
-When you're ready, run:
+## ♻️ Projeyi Sıfırlama
+
+Hazır olduğunuzda, örnek kodları temizleyip sıfırdan başlamak için:
 
 ```bash
 npm run reset-project
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Bu komut, başlangıç kodlarını **app-example** dizinine taşıyacak ve geliştirme yapmanız için boş bir **app** dizini oluşturacaktır.
 
-## Learn more
+## 📚 Daha Fazla Bilgi
 
-To learn more about developing your project with Expo, look at the following resources:
+Expo ile geliştirme hakkında daha fazla bilgi için:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- [Expo dokümantasyonu](https://docs.expo.dev/): Temel bilgileri öğrenin veya ileri düzey konulara göz atın.
+- [Expo Tutorial](https://docs.expo.dev/tutorial/introduction/): Android, iOS ve web üzerinde çalışan bir proje oluşturmak için adım adım rehberi takip edin.
 
-## Join the community
+## 🤝 Topluluk
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [Github'da Expo](https://github.com/expo/expo): Açık kaynak platformumuzu inceleyin ve katkıda bulunun.
+- [Discord Topluluğu](https://chat.expo.dev): Diğer geliştiricilerle sohbet edin ve sorularınızı sorun.
