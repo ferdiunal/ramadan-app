@@ -5,135 +5,72 @@
  * Konum bazlı vakitler, Hicri tarihler ve özel günler gösterilir.
  */
 
-import { useFocusEffect } from "expo-router";
-import { CalendarCheck, Calendar as CalendarIcon, ChevronLeft, ChevronRight, MapPin, Sparkles } from "lucide-react-native";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from "react-native";
+import { useToday } from "@/hooks/use-clock";
+import { CalendarCheck, ChevronLeft, ChevronRight, MapPin, Sparkles } from "lucide-react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { SharedHeader } from "@/components/shared-header";
 import { useAuth } from "@/context/AuthContext";
-import { db } from "@/firebaseConfig";
-import { useMonthlyImsakiye } from "@/hooks/use-monthly-imsakiye";
+import { generateCurrentRamadanImsakiye, getMonthlyImsakiye } from "@/services/imsakiye-service";
+import { DEFAULT_COORDINATES } from "@/services/prayer-service";
 import { useThemeColors } from "@/hooks/use-theme-color";
 import { type ImsakiyeDay } from "@/services/imsakiye-service";
-import { doc, getDoc } from "firebase/firestore";
 
 export default function CalendarScreen() {
     const flatListRef = useRef<FlatList>(null);
     const colors = useThemeColors();
-    const { user } = useAuth();
-
-    // Kullanıcı profili (konum bilgisi için)
-    const [profile, setProfile] = useState<{
-        location: string;
-        coordinates?: { latitude: number; longitude: number };
-    } | null>(null);
-
-    useEffect(() => {
-        if (user) {
-            const fetchProfile = async () => {
-                try {
-                    const docRef = doc(db, "users", user.uid);
-                    const docSnap = await getDoc(docRef);
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        setProfile({
-                            location: data.location || "İstanbul",
-                            coordinates: data.coordinates,
-                        });
-                    }
-                } catch (error) {
-                    console.error("Error fetching profile:", error);
-                }
-            };
-            fetchProfile();
+    const { profile } = useAuth();
+    const today = useToday();
+    const [selectedMonth, setSelectedMonth] = useState<Date | null>(null);
+    const [ramadanOnly, setRamadanOnly] = useState(false);
+    const currentDate = useMemo(() => selectedMonth ?? new Date(today), [selectedMonth, today]);
+    const { latitude, longitude } = profile?.coordinates ?? DEFAULT_COORDINATES;
+    const city = profile.location;
+    const result = useMemo(() => {
+        try {
+            return ramadanOnly
+                ? generateCurrentRamadanImsakiye(latitude, longitude, "turkey", city, new Date(today))
+                : getMonthlyImsakiye(currentDate.getFullYear(), currentDate.getMonth(), latitude, longitude);
+        } catch {
+            return null;
         }
-    }, [user]);
+    }, [currentDate, latitude, longitude, city, ramadanOnly, today]);
+    const days = result?.days ?? [];
+    const todayIndex = result?.todayIndex ?? -1;
 
-    // Seçilen ay (Varsayılan: Bugün)
-    const [currentDate, setCurrentDate] = useState(new Date());
-
-    // Aylık İmsakiye hook'u
-    const {
-        days,
-        loading,
-        error,
-    } = useMonthlyImsakiye(
-        currentDate.getFullYear(),
-        currentDate.getMonth(),
-        profile?.coordinates?.latitude,
-        profile?.coordinates?.longitude,
-        profile?.location
-    );
-
-    // Bugünün index'ini bul
-    const todayIndex = useMemo(() => days.findIndex(d => d.isToday), [days]);
-
-    // Ay değiştirme fonksiyonları
-    const handlePrevMonth = () => {
-        setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+    const changeMonth = (offset: number) => {
+        const base = ramadanOnly && result ? result.ramadanStartDate : currentDate;
+        setRamadanOnly(false);
+        setSelectedMonth(new Date(base.getFullYear(), base.getMonth() + offset, 1));
     };
 
-    const handleNextMonth = () => {
-        setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
-    };
-
-    // Bugüne Git Fonksiyonu
     const goToToday = () => {
-        const now = new Date();
-        const isSameMonth = now.getMonth() === currentDate.getMonth() && now.getFullYear() === currentDate.getFullYear();
-
-        if (!isSameMonth) {
-            setCurrentDate(now);
-            // useEffect (todayIndex değişimi) scroll işlemini halledecek
-        } else {
-            // Aynı aydayız, manuel scroll yap
-            if (todayIndex >= 0 && flatListRef.current) {
-                flatListRef.current.scrollToIndex({
-                    index: todayIndex,
-                    animated: true,
-                    viewPosition: 0.3, // Ekranın üst 1/3'ünde
-                });
-            }
+        setSelectedMonth(null);
+        setRamadanOnly(false);
+        if (todayIndex >= 0 && !ramadanOnly) {
+            flatListRef.current?.scrollToIndex({ index: todayIndex, viewPosition: 0.3 });
         }
     };
 
-    // Sayfadan ayrılınca tarihi bugüne eşitle
-    useFocusEffect(
-        useCallback(() => {
-            return () => {
-                setCurrentDate(new Date());
-            };
-        }, [])
-    );
-
-    // Bugüne scroll yap (useEffect)
     useEffect(() => {
-        if (todayIndex >= 0 && flatListRef.current && days.length > 0) {
-            // Küçük bir gecikme ile scroll (render tamamlansın)
-            // Sadece sayfa ilk yüklendiğinde ya da ay değiştiğinde (currentDate değiştiğinde) tetiklenmeli mi?
-            // Evet, today index değişiminde tetiklenir.
-            setTimeout(() => {
-                flatListRef.current?.scrollToIndex({
-                    index: todayIndex,
-                    animated: true,
-                    viewPosition: 0.3, // Ekranın üst 1/3'ünde
-                });
-            }, 500);
-        }
-    }, [todayIndex, days.length]); // currentDate bağımlılığı dolaylı olarak days üzerinden var
+        if (!days.length) return;
+        const timer = setTimeout(() => {
+            flatListRef.current?.scrollToIndex({
+                index: Math.max(todayIndex, 0), animated: false, viewPosition: 0.3,
+            });
+        }, 200);
+        return () => clearTimeout(timer);
+    }, [todayIndex, days.length, currentDate, ramadanOnly]);
 
-    // Başlık bilgileri
-    const headerInfo = useMemo(() => {
-        const monthName = currentDate.toLocaleDateString('tr-TR', { month: 'long' });
-        const year = currentDate.getFullYear();
-
-        return {
-            title: `${monthName} ${year}`,
-            subtitle: "Namaz Vakitleri",
-        };
-    }, [currentDate]);
+    const headerInfo = ramadanOnly && result ? {
+        title: `Ramazan ${result.hijriYear}`,
+        subtitle: `${days[0].gregorianDateShort} – ${days[days.length - 1].gregorianDate}`,
+    } : {
+        title: currentDate.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }),
+        subtitle: "Namaz Vakitleri",
+    };
 
     // Tablo başlığı
     const renderHeader = () => (
@@ -143,7 +80,7 @@ export default function CalendarScreen() {
             <Text className="flex-1 text-center text-foreground-muted dark:text-foreground-muted-dark font-bold text-[10px] tracking-wider">GÜNEŞ</Text>
             <Text className="flex-1 text-center text-foreground-muted dark:text-foreground-muted-dark font-bold text-[10px] tracking-wider">ÖĞLE</Text>
             <Text className="flex-1 text-center text-foreground-muted dark:text-foreground-muted-dark font-bold text-[10px] tracking-wider">İKİNDİ</Text>
-            <Text className="flex-1 text-center text-accent dark:text-accent-dark font-bold text-[10px] tracking-wider">AKŞAM</Text>
+            <Text className="flex-1 text-center text-accent dark:text-accent-dark font-bold text-[10px] tracking-wider">{ramadanOnly ? "İFTAR" : "AKŞAM"}</Text>
             <Text className="flex-1 text-center text-foreground-muted dark:text-foreground-muted-dark font-bold text-[10px] tracking-wider">YATSI</Text>
         </View>
     );
@@ -151,7 +88,7 @@ export default function CalendarScreen() {
     // İmsakiye satırı
     const renderItem = ({ item }: { item: ImsakiyeDay }) => {
         return (
-            <View className="mb-1.5">
+            <View testID={`day-${item.date.getMonth() + 1}-${item.date.getDate()}`} className="mb-1.5">
                 {/* Özel Gün Başlığı */}
                 {item.isReligiousDay && item.specialDay && (
                     <View className="bg-amber-500/20 dark:bg-amber-500/20 px-4 py-1.5 rounded-t-xl border-t border-x border-amber-500/30 dark:border-amber-500/30 flex-row items-center justify-center gap-2">
@@ -199,7 +136,7 @@ export default function CalendarScreen() {
                                 numberOfLines={1}
                                 adjustsFontSizeToFit
                             >
-                                {new Date(item.date).toLocaleDateString('tr-TR', { month: 'short' }).toUpperCase()}
+                                {new Date(item.date).toLocaleDateString('tr-TR', { month: 'short' }).toLocaleUpperCase('tr-TR')}
                             </Text>
                         </View>
                         {/* Özel gün işareti */}
@@ -245,40 +182,11 @@ export default function CalendarScreen() {
         highestMeasuredFrameIndex: number;
         averageItemLength: number;
     }) => {
-        // Eğer scroll başarısız olursa, biraz bekle ve tekrar dene
-        setTimeout(() => {
-            flatListRef.current?.scrollToIndex({
-                index: info.index,
-                animated: true,
-            });
-        }, 100);
+        flatListRef.current?.scrollToOffset({ offset: info.index * info.averageItemLength });
     };
 
-    // Yükleniyor durumu
-    if (loading) {
-        return (
-            <View className="flex-1 bg-background dark:bg-background-dark items-center justify-center">
-                <ActivityIndicator size="large" color={colors.accent} />
-                <Text className="text-foreground-muted dark:text-foreground-muted-dark mt-4">
-                    İmsakiye hazırlanıyor...
-                </Text>
-            </View>
-        );
-    }
-
-    // Hata durumu
-    if (error) {
-        return (
-            <View className="flex-1 bg-background dark:bg-background-dark items-center justify-center px-6">
-                <CalendarIcon size={48} color={colors.textMuted} />
-                <Text className="text-foreground dark:text-foreground-dark text-lg font-bold mt-4">
-                    Bir Hata Oluştu
-                </Text>
-                <Text className="text-foreground-muted dark:text-foreground-muted-dark text-center mt-2">
-                    {error}
-                </Text>
-            </View>
-        );
+    if (!result) {
+        return <Text>İmsakiye oluşturulamadı.</Text>;
     }
 
     return (
@@ -291,7 +199,8 @@ export default function CalendarScreen() {
                 <View className="flex-row justify-between items-center mb-6 px-6">
                     {/* Sol Ok */}
                     <TouchableOpacity
-                        onPress={handlePrevMonth}
+                        accessibilityLabel="Önceki ay"
+                        onPress={() => changeMonth(-1)}
                         className="p-2 bg-card dark:bg-card-dark rounded-full border border-border dark:border-border-dark"
                     >
                         <ChevronLeft size={24} color={colors.textMuted} />
@@ -312,7 +221,7 @@ export default function CalendarScreen() {
                             <View className="flex-row items-center gap-1.5 bg-card dark:bg-card-dark px-3 py-1 rounded-full border border-border dark:border-border-dark">
                                 <MapPin size={12} color={colors.accent} />
                                 <Text className="text-foreground-muted dark:text-foreground-muted-dark text-[10px] font-medium">
-                                    {profile?.location || "İstanbul"}, Türkiye
+                                    {city || "İstanbul"}
                                 </Text>
                             </View>
 
@@ -331,14 +240,22 @@ export default function CalendarScreen() {
 
                     {/* Sağ Ok */}
                     <TouchableOpacity
-                        onPress={handleNextMonth}
+                        accessibilityLabel="Sonraki ay"
+                        onPress={() => changeMonth(1)}
                         className="p-2 bg-card dark:bg-card-dark rounded-full border border-border dark:border-border-dark"
                     >
                         <ChevronRight size={24} color={colors.textMuted} />
                     </TouchableOpacity>
                 </View>
 
-                {/* Calendar List */}
+                <TouchableOpacity
+                    onPress={() => setRamadanOnly(value => !value)}
+                    className="self-center mb-3 px-4 py-2 rounded-full bg-accent/10 dark:bg-accent-dark/10"
+                >
+                    <Text className="text-accent dark:text-accent-dark font-bold">
+                        {ramadanOnly ? "Aylık takvim" : "Ramazan imsakiyesi"}
+                    </Text>
+                </TouchableOpacity>
                 <FlatList
                     ref={flatListRef}
                     data={days}

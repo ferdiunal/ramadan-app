@@ -1,5 +1,5 @@
 import { useThemeColors } from '@/hooks/use-theme-color';
-import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import React, { useEffect } from 'react';
 import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
-export default function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+export default function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
     const insets = useSafeAreaInsets();
     const colors = useThemeColors();
 
@@ -32,19 +32,19 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
                     const isFocused = state.index === index;
 
                     const onPress = () => {
-                        const event = navigation.emit({
+                        const event = emitter.emit({
                             type: 'tabPress',
                             target: route.key,
                             canPreventDefault: true,
                         });
 
                         if (!isFocused && !event.defaultPrevented) {
-                            navigation.navigate(route.name, route.params);
+                            navigateToTab(route.key);
                         }
                     };
 
                     const onLongPress = () => {
-                        navigation.emit({
+                        emitter.emit({
                             type: 'tabLongPress',
                             target: route.key,
                         });
@@ -91,7 +91,7 @@ const TabItem = ({
             stiffness: 150,
             mass: 0.8
         });
-    }, [isFocused]);
+    }, [isFocused, animation]);
 
     const rContainerStyle = useAnimatedStyle(() => {
         const backgroundColor = interpolateColor(
@@ -130,7 +130,7 @@ const TabItem = ({
         <AnimatedTouchableOpacity
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
-            accessibilityLabel={options.tabBarAccessibilityLabel}
+            accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
             testID={options.tabBarTestID}
             onPress={onPress}
             onLongPress={onLongPress}

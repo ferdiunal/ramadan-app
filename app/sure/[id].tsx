@@ -77,38 +77,37 @@ export default function SurahDetailScreen() {
     const { isFavorite, toggleFavorite } = useFavorites();
 
     useEffect(() => {
-        fetchSurahDetails();
+        let active = true;
+        const fetchSurahDetails = async () => {
+            const cacheKey = `@surah_${id}_author_${selectedAuthorId}`;
+            let hasCache = false;
+            try {
+                const cached = await AsyncStorage.getItem(cacheKey);
+                if (!active) return;
+                setError(null);
+                if (cached) {
+                    setData(JSON.parse(cached));
+                    hasCache = true;
+                }
+                setLoading(!hasCache);
+                const response = await fetch(`https://api.acikkuran.com/surah/${id}?author=${selectedAuthorId}`);
+                if (!response.ok) throw new Error(response.statusText);
+                const result = await response.json();
+                if (!active) return;
+                if (!Array.isArray(result?.data?.verses)) throw new Error("Geçersiz sure");
+                setData(result);
+                await AsyncStorage.setItem(cacheKey, JSON.stringify(result)).catch(console.warn);
+            } catch {
+                if (active && !hasCache) {
+                    setError('Bir hata oluştu. Lütfen internet bağlantınızı kontrol edin.');
+                }
+            } finally {
+                if (active) setLoading(false);
+            }
+        };
+        void fetchSurahDetails();
+        return () => { active = false; };
     }, [id, selectedAuthorId]);
-
-    const fetchSurahDetails = async () => {
-        setLoading(true);
-        const cacheKey = `@surah_${id}_author_${selectedAuthorId}`;
-        try {
-            // Check cache first
-            const cached = await AsyncStorage.getItem(cacheKey);
-            if (cached) {
-                setData(JSON.parse(cached));
-                setLoading(false);
-            }
-
-            // Fetch from API
-            const turkishResponse = await fetch(`https://api.acikkuran.com/surah/${id}?author=${selectedAuthorId}`);
-            const turkishJson = await turkishResponse.json();
-
-            // Update state
-            setData(turkishJson);
-
-            // Update cache
-            await AsyncStorage.setItem(cacheKey, JSON.stringify(turkishJson));
-        } catch (err) {
-            console.error(err);
-            if (!data) {
-                setError('Bir hata oluştu. Lütfen internet bağlantınızı kontrol edin.');
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const handleAuthorSelect = (authorId: number) => {
         setSelectedAuthorId(authorId);
@@ -173,6 +172,7 @@ export default function SurahDetailScreen() {
 
                     <View className="flex-row items-center gap-2">
                         <TouchableOpacity
+                            accessibilityLabel={isFavorite(surahId) ? "Favorilerden çıkar" : "Favorilere ekle"}
                             onPress={() => toggleFavorite(surahId)}
                             className="w-10 h-10 items-center justify-center rounded-full bg-card dark:bg-card-dark border border-border dark:border-border-dark"
                         >
@@ -185,6 +185,7 @@ export default function SurahDetailScreen() {
 
                         {/* Author Selection Button */}
                         <TouchableOpacity
+                            accessibilityLabel="Meâl seç"
                             onPress={() => setAuthorModalVisible(true)}
                             className="flex-row items-center bg-card dark:bg-card-dark px-3 py-2 rounded-lg border border-border dark:border-border-dark h-10"
                         >

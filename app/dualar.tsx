@@ -19,7 +19,7 @@ export default function DuaListScreen() {
     const colors = useThemeColors();
     const [searchQuery, setSearchQuery] = useState('');
     const [activeTab, setActiveTab] = useState<'all' | 'favorites'>('all');
-    const [surahList, setSurahList] = useState<typeof StaticSurahList>([]);
+    const [surahList, setSurahList] = useState<typeof StaticSurahList>(StaticSurahList);
     const [isFetching, setIsFetching] = useState(true);
 
     const { favorites, loading: favoritesLoading, loadFavorites } = useFavorites();
@@ -56,9 +56,7 @@ export default function DuaListScreen() {
         } catch (error) {
             console.error('Failed to fetch surahs:', error);
             // Fallback to static list if both cache and API fail
-            if (surahList.length === 0) {
-                setSurahList(StaticSurahList);
-            }
+            setSurahList(current => current.length ? current : StaticSurahList);
         } finally {
             setIsFetching(false);
         }

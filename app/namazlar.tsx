@@ -1,16 +1,12 @@
 import { PageHeader } from '@/components/PageHeader';
 import { SharedHeader } from '@/components/shared-header';
-import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { prayer } from '@/contents/prayer';
-import { useThemeColors } from '@/hooks/use-theme-color';
 
 export default function PrayerListScreen() {
-    const router = useRouter();
-    const colors = useThemeColors();
     const [activeTab, setActiveTab] = useState<'vakit' | 'diger'>('vakit');
 
     const filteredPrayers = useMemo(() => {

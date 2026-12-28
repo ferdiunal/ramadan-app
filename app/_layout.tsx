@@ -1,8 +1,8 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
-import { Stack } from "expo-router";
+import { usePrayerReminders } from "@/hooks/use-prayer-reminders";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
@@ -22,8 +22,14 @@ SplashScreen.setOptions({
   fade: true,
 });
 
+function PrayerReminders() {
+  usePrayerReminders();
+  return null;
+}
+
 export default function RootLayout() {
   const { colorScheme } = useColorScheme();
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const initApp = async () => {
@@ -32,11 +38,18 @@ export default function RootLayout() {
       } catch (e) {
         console.error(e);
       } finally {
-        await SplashScreen.hideAsync();
+        setReady(true);
       }
     };
     initApp();
   }, []);
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  // Read saved settings only after migration, and render local dates on the client.
+  if (!ready) return null;
 
   const isDark = colorScheme === "dark";
 
@@ -45,6 +58,7 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
           <AuthProvider>
+            <PrayerReminders />
             <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="index" options={{ headerShown: false }} />

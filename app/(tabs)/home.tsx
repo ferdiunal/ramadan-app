@@ -3,91 +3,36 @@ import { MaterialIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router } from "expo-router";
-import { CalendarDays, CloudSun, Fingerprint, MapPin as MapPinLucide, Moon as MoonLucide, RotateCcw, Sparkles, Sun, Sunset } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
-import { FlatList, Image, ImageBackground, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { CalendarDays, CloudSun, Fingerprint, Moon as MoonLucide, RotateCcw, Sparkles, Sun, Sunset } from "lucide-react-native";
+import { useEffect, useRef } from "react";
+import { FlatList, ImageBackground, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Stop, LinearGradient as SvgLinearGradient } from "react-native-svg";
 
 import { useThemeColors } from "@/hooks/use-theme-color";
 
 import { useAuth } from "@/context/AuthContext";
-import { db } from "@/firebaseConfig";
-import { doc, getDoc } from "firebase/firestore";
+import { SharedHeader } from "@/components/shared-header";
 
 import { PrayerCard } from "@/components/PrayerCard";
 import { DailyQuote } from "@/components/daily-quote";
 import { useDhikr } from "@/hooks/use-dhikr";
-import { useLocation } from "@/hooks/use-location";
 import { usePrayerTimes } from "@/hooks/use-prayer-times";
-import { useRamadanCountdown } from "@/hooks/use-ramadan-countdown";
 
 export default function DashboardScreen() {
   const colors = useThemeColors();
-  const { user } = useAuth();
-  const { requestLocation, loading: locationLoading } = useLocation();
-  const [profile, setProfile] = useState<{ displayName: string; location: string; coordinates?: { latitude: number; longitude: number } } | null>(null);
-
-  useEffect(() => {
-    if (user) {
-      const fetchProfile = async () => {
-        try {
-          const docRef = doc(db, "users", user.uid);
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            const data = docSnap.data();
-            setProfile({
-              displayName: data.displayName || "Misafir",
-              location: data.location || "İstanbul",
-              coordinates: data.coordinates
-            });
-          }
-        } catch (error) {
-          console.error("Error fetching profile:", error);
-        }
-      };
-      fetchProfile();
-    }
-  }, [user]);
-
-  const { prayerTimes, nextPrayer, rawTimes, hijriDate, ramadanStatus, tomorrowPrayerTimes, specialDay } = usePrayerTimes(profile?.coordinates?.latitude, profile?.coordinates?.longitude);
-
-  // Ramazan sayacı (canlı güncelleme için)
-  const ramadanCountdown = useRamadanCountdown(profile?.coordinates?.latitude, profile?.coordinates?.longitude);
-
-  const handleLocationPress = async () => {
-    if (user) {
-      const city = await requestLocation(user.uid);
-      if (city) {
-        const docRef = doc(db, "users", user.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          setProfile(prev => ({
-            displayName: prev?.displayName || "Misafir",
-            location: city,
-            coordinates: data.coordinates
-          }));
-        }
-      }
-    }
-  };
-
-  // Timer Countdown Logic - Ramazan sayacı hook'undan alınıyor
-  // Ramazan'daysa: İftar sayacı
-  // Ramazan değilse: Ramazan'a kalan gün
-  const timeLeft = ramadanCountdown.timeToIftar || "00:00:00";
-  const [timerHours, timerMinutes] = timeLeft.split(':');
-
-  // Sayaç başlığı
-  const timerTitle = ramadanStatus?.isRamadan ? "İFTAR'A" : "RAMAZAN'A";
-  const timerSubtitle = ramadanStatus?.isRamadan ? "SAAT KALDI" : "GÜN KALDI";
+  const { user, profile } = useAuth();
+  const { prayerTimes, nextPrayer, rawTimes, hijriDate, timer, tomorrowPrayerTimes, specialDay } =
+    usePrayerTimes(profile?.coordinates?.latitude, profile?.coordinates?.longitude);
+  const [timerHours, timerMinutes] = timer.time?.split(":") ?? [];
+  const timerSubtitle = timer.time ? "SAAT KALDI" : timer.days != null ? "GÜN KALDI" : "MÜBAREK OLSUN";
 
   // Zikir State & Logic (Persistence + Logging)
   const {
     count: zikirCount,
     step: zikirStep,
     currentZikir,
+    loading: dhikrLoading,
     increment,
     goal: ZIKIR_GOAL
   } = useDhikr(user?.uid);
@@ -103,7 +48,7 @@ export default function DashboardScreen() {
 
   const PRAYER_LIST = [
     // Bugünün vakitleri
-    { key: 'today_imsak', baseKey: 'imsak', title: 'Kalan', day: 'Bugün', icon: MoonLucide }, // Başlık dinamik değişecek
+    { key: 'today_imsak', baseKey: 'imsak', title: 'İmsak', day: 'Bugün', icon: MoonLucide }, // Başlık dinamik değişecek
     { key: 'today_gunes', baseKey: 'gunes', title: 'Güneş', day: 'Bugün', icon: Sun },
     { key: 'today_ogle', baseKey: 'ogle', title: 'Öğle', day: 'Bugün', icon: Sun },
     { key: 'today_ikindi', baseKey: 'ikindi', title: 'İkindi', day: 'Bugün', icon: CloudSun },
@@ -122,38 +67,26 @@ export default function DashboardScreen() {
   const now = new Date();
 
   // Yatsıdan sonra mı kontrolü
-  const isAfterIsha = rawTimes && now > rawTimes.isha;
+  const isAfterIsha = rawTimes && now >= rawTimes.isha;
 
   // Listeyi filtrele: Yatsıdan sonraysa sadece yarını göster, değilse sadece bugünü göster
   const displayedPrayers = isAfterIsha ? PRAYER_LIST.slice(6) : PRAYER_LIST.slice(0, 6);
 
-  const prayerListRef = useRef<FlatList>(null);
+  const prayerListRef = useRef<FlatList<typeof PRAYER_LIST[number]>>(null);
 
-  // Aktif kartın indexini hesapla
-  const activePrayerIndex = (() => {
-    if (!nextPrayer || !rawTimes) return -1;
-
-    const baseIdx = PRAYER_KEYS.indexOf(nextPrayer as any);
-    if (baseIdx === -1) return -1;
-
-    // Her iki durumda da (Bugün veya Yarın listesi),
-    // nextPrayer'ın PRAYER_KEYS içindeki indexi
-    // görüntülenen listedeki index ile eşleşir.
-    // Örnek: isAfterIsha = true -> Liste Yarın -> nextPrayer = imsak (idx 0) -> Liste[0] = Yarın İmsak
-    // Örnek: isAfterIsha = false -> Liste Bugün -> nextPrayer = ikindi (idx 3) -> Liste[3] = Bugün İkindi
-    return baseIdx;
-  })();
+  const activePrayerIndex = nextPrayer ? PRAYER_KEYS.indexOf(nextPrayer) : -1;
 
   useEffect(() => {
     if (activePrayerIndex !== -1 && prayerListRef.current) {
       // Layout'un hazır olduğundan emin olmak için kısa bir gecikme
-      setTimeout(() => {
+      const timeout = setTimeout(() => {
         prayerListRef.current?.scrollToIndex({
           index: activePrayerIndex,
           animated: true,
           viewPosition: 0.5 // Kartı ortalar
         });
       }, 500);
+      return () => clearTimeout(timeout);
     }
   }, [activePrayerIndex]);
 
@@ -168,38 +101,11 @@ export default function DashboardScreen() {
           className="flex-1"
           showsVerticalScrollIndicator={false}
         >
-          {/* Header */}
-          <Link href="/profile" asChild>
-            <TouchableOpacity className="flex-row items-center justify-between px-6 pt-2 mb-6">
-              <View className="flex-row items-center gap-3">
-                <View className="w-12 h-12 bg-secondary dark:bg-secondary-dark rounded-full items-center justify-center border-2 border-accent dark:border-accent-dark relative">
-                  <Image
-                    source={{ uri: "https://avatar.iran.liara.run/public/boy" }}
-                    className="w-full h-full rounded-full"
-                  />
-                  <View className="absolute bottom-0 right-0 w-3 h-3 bg-success dark:bg-success-dark rounded-full border border-background dark:border-background-dark" />
-                </View>
-                <View>
-                  <Text className="text-foreground-muted dark:text-foreground-muted-dark text-xs font-medium">Selamun Aleyküm,</Text>
-                  <Text className="text-foreground dark:text-foreground-dark text-lg font-bold">{profile?.displayName || "Misafir"}</Text>
-                </View>
-              </View>
-              <TouchableOpacity
-                onPress={handleLocationPress}
-                disabled={locationLoading}
-                className="flex-row items-center bg-surface dark:bg-surface-dark px-3 py-1.5 rounded-full border border-border dark:border-border-dark"
-              >
-                <MapPinLucide size={14} color={colors.accent} />
-                <Text className="text-foreground-muted dark:text-foreground-muted-dark text-xs font-bold ml-1">
-                  {locationLoading ? "..." : (profile?.location?.toUpperCase() || "KONUM SEÇ")}
-                </Text>
-              </TouchableOpacity>
-            </TouchableOpacity>
-          </Link>
+          <SharedHeader />
 
           {/* Special Day Banner (Dynamic) */}
           {specialDay && (
-            <Link href="/eid-greeting" asChild>
+            <Link href={specialDay.startsWith("Ramazan Bayramı") ? "/eid-greeting" : "/special-messages"} asChild>
               <TouchableOpacity className="mx-6 mb-6 rounded-2xl overflow-hidden relative h-28 justify-center border border-accent/30 dark:border-accent-dark/30">
                 <ImageBackground
                   source={{ uri: "https://lh3.googleusercontent.com/aida-public/AB6AXuAhckWUha9sDkLESHMagm7f_sSZTRiR6yZdYeIxgLgArAs4Nv4cjwvED7bogTOQgOZTx88st2VRzv-prBl68ylUZynU46zH0CNHO9ccU7yCGATASXPnxqcNfwR3E8BrHO6uJg3eG3w7JNHUz99z0wGfKPiaZWxsqRf0_T1Ik5t6ybUkC7sFglfri80Jpz_QpgnW5sc6tzvKg1SdikVNaXlJz4luuQQ5zcHjxZLHCciwRDOMTCDVy-6ILsZ7EfaSrkcvKxUw-S3HGN8" }}
@@ -263,16 +169,16 @@ export default function DashboardScreen() {
                   strokeLinecap="round"
                 />
               </Svg>
-              <View className="absolute inset-0 items-center justify-center">
+              <View testID="ramadan-timer" className="absolute inset-0 items-center justify-center">
                 <View className="flex-row items-center gap-2 mb-1 opacity-70">
-                  {ramadanStatus?.isRamadan ? (
+                  {timer.time ? (
                     <MoonLucide size={14} color={colors.accent} />
                   ) : (
                     <CalendarDays size={14} color={colors.accent} />
                   )}
-                  <Text className="text-foreground-muted dark:text-foreground-muted-dark text-xs font-medium uppercase tracking-widest">{timerTitle}</Text>
+                  <Text className="text-foreground-muted dark:text-foreground-muted-dark text-xs font-medium uppercase tracking-widest">{timer.title}</Text>
                 </View>
-                {ramadanStatus?.isRamadan ? (
+                {timer.time ? (
                   <View className="flex-row items-baseline gap-1 mt-1">
                     <Text className="text-[3.5rem] leading-none font-bold text-foreground dark:text-foreground-dark tracking-tighter">{timerHours}</Text>
                     <Text className="text-2xl font-bold text-accent/80 dark:text-accent-dark/80 mb-4">:</Text>
@@ -281,7 +187,7 @@ export default function DashboardScreen() {
                 ) : (
                   <View className="flex-row items-baseline gap-1 mt-1">
                     <Text className="text-[4rem] leading-none font-bold text-foreground dark:text-foreground-dark tracking-tighter">
-                      {ramadanCountdown.daysUntilRamadan || "--"}
+                      {timer.days ?? "☾"}
                     </Text>
                   </View>
                 )}
@@ -295,6 +201,10 @@ export default function DashboardScreen() {
               />
             </View>
           </View>
+
+          <Text className="text-center text-foreground-muted dark:text-foreground-muted-dark mb-5">
+            {hijriDate?.formatted}
+          </Text>
 
           {/* Zikir Card */}
           {/* ... keep existing ... */}
@@ -319,6 +229,8 @@ export default function DashboardScreen() {
               <View className="flex-row items-center gap-5">
                 <Text className="text-5xl font-bold text-foreground/90 dark:text-foreground-dark/90 tracking-tighter">{zikirCount}</Text>
                 <TouchableOpacity
+                  disabled={dhikrLoading}
+                  accessibilityLabel="Zikir sayısını artır"
                   onPress={handleZikirPress}
                   activeOpacity={0.8}
                   className="w-16 h-16 rounded-full bg-accent dark:bg-accent-dark items-center justify-center border-[3px] border-background dark:border-background-dark shadow-lg"
@@ -329,37 +241,6 @@ export default function DashboardScreen() {
             </View>
           </View>
 
-          {/* AI Manevi Rehber Card */}
-          {/* <View className="mx-6 mb-8 rounded-[32px] p-[1px] relative">
-            <LinearGradient
-              colors={['rgba(59, 130, 246, 0.2)', 'rgba(168, 85, 247, 0.1)']}
-              className="absolute inset-0 rounded-[32px]"
-            />
-            <View className="bg-card/90 dark:bg-card-dark/90 backdrop-blur-md rounded-[32px] p-5 overflow-hidden">
-              <View className="absolute -right-4 -bottom-4 opacity-5 rotate-12">
-                <Sparkles size={110} color={colors.text} />
-              </View>
-              <View className="relative z-10">
-                <View className="inline-flex flex-row items-center self-start gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 dark:bg-primary-dark/10 border border-primary/20 dark:border-primary-dark/20 mb-2">
-                  <Sparkles size={12} color={colors.primary} />
-                  <Text className="text-primary dark:text-primary-dark text-[10px] font-bold uppercase tracking-wide">TERCİHLERİNİZE GÖRE</Text>
-                </View>
-                <Text className="text-lg font-bold text-foreground dark:text-foreground-dark mb-1">Al Manevi Rehber</Text>
-                <Text className="text-foreground-muted dark:text-foreground-muted-dark text-sm mb-4 leading-relaxed">Bugünkü ruh halinize ve vaktinize özel manevi tavsiyeler.</Text>
-                <TouchableOpacity
-                  onPress={() => router.push("/ai-guide")}
-                  className="w-full py-3.5 rounded-xl bg-foreground dark:bg-foreground-dark flex-row items-center justify-center gap-2 shadow-lg active:scale-[0.98]"
-                >
-                  <Wand2 size={18} color={colors.background} />
-                  <Text className="text-background dark:text-background-dark font-bold text-sm">İçerik Oluştur</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View> */}
-
-          {/* Motivation Widget */}
-          {/* ... keep existing ... */}
-          {/* Motivation Widget */}
           <DailyQuote />
 
           {/* Prayer Times Horizontal Scroll */}
@@ -374,7 +255,8 @@ export default function DashboardScreen() {
               </TouchableOpacity>
             </View>
 
-            <FlatList
+            <FlatList<typeof PRAYER_LIST[number]>
+              testID="prayer-times"
               ref={prayerListRef}
               data={displayedPrayers}
               horizontal
@@ -387,9 +269,9 @@ export default function DashboardScreen() {
 
                 // Vakti belirle
                 if (item.day === 'Bugün' && prayerTimes) {
-                  time = (prayerTimes as any)[item.baseKey];
+                  time = prayerTimes[item.baseKey];
                 } else if (item.day === 'Yarın' && tomorrowPrayerTimes) {
-                  time = (tomorrowPrayerTimes as any)[item.baseKey];
+                  time = tomorrowPrayerTimes[item.baseKey];
                 }
 
                 const isActive = index === activePrayerIndex;
@@ -406,7 +288,7 @@ export default function DashboardScreen() {
                     )}
 
                     <PrayerCard
-                      title={item.title === 'Kalan' ? 'İMSAK' : item.title.toUpperCase()}
+                      title={item.title.toLocaleUpperCase("tr-TR")}
                       time={time}
                       icon={<Icon size={14} color={isActive ? colors.background : colors.textMuted} />}
                       isActive={isActive}

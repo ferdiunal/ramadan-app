@@ -1,10 +1,18 @@
+import { getHijriDate, getRamadanRange } from "@/services/hijri-service";
+import { useAuth } from "@/context/AuthContext";
+import { useToday } from "@/hooks/use-clock";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
 import { ArrowLeft, BookOpen, Gift, MapPin } from "lucide-react-native";
-import { ImageBackground, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ImageBackground, Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function EidGreetingScreen() {
+    const { profile } = useAuth();
+    const date = new Date(useToday());
+    const hijri = getHijriDate(date);
+    const eidYear = hijri.month === 10 && hijri.day <= 3
+        ? hijri.year : getHijriDate(getRamadanRange(date).start).year;
     return (
         <View className="flex-1 bg-[#181611]">
             <SafeAreaView className="flex-1" edges={['top']}>
@@ -40,7 +48,7 @@ export default function EidGreetingScreen() {
 
                                 {/* Date Badge */}
                                 <View className="absolute top-4 right-4 bg-[#f2b90d]/20 px-3 py-1 rounded-full border border-[#f2b90d]/30 backdrop-blur-md">
-                                    <Text className="text-[#f2b90d] text-xs font-bold uppercase tracking-widest">1 Şevval 1446</Text>
+                                    <Text className="text-[#f2b90d] text-xs font-bold uppercase tracking-widest">{hijri.month === 10 && hijri.day <= 3 ? hijri.day : 1} Şevval {eidYear}</Text>
                                 </View>
                             </ImageBackground>
                         </View>
@@ -52,7 +60,7 @@ export default function EidGreetingScreen() {
                             Ramazan Bayramınız Mübarek Olsun
                         </Text>
                         <Text className="text-[#bab29c] text-center mt-2 text-sm italic">
-                            "Birlik ve beraberlik içinde, huzur dolu bir bayram dileriz."
+                            &quot;Birlik ve beraberlik içinde, huzur dolu bir bayram dileriz.&quot;
                         </Text>
                     </View>
 
@@ -70,18 +78,14 @@ export default function EidGreetingScreen() {
                             <View className="p-6">
                                 <View className="flex-row items-center gap-2 mb-1">
                                     <MapPin size={14} color="#f2b90d" />
-                                    <Text className="text-[#bab29c] text-sm font-medium">İstanbul</Text>
-                                </View>
-
-                                <View className="flex-row items-baseline gap-1">
-                                    <Text className="text-white text-5xl font-bold tracking-tighter">06:12</Text>
-                                    <Text className="text-[#f2b90d] text-lg font-semibold uppercase tracking-widest ml-1">AM</Text>
+                                    <Text className="text-[#bab29c] text-sm font-medium">{profile.location || "İstanbul"}</Text>
                                 </View>
 
                                 <View className="flex-row items-center justify-between mt-4">
                                     <Text className="text-[#bab29c] text-base font-normal">Bayram Namazı Vakti</Text>
-                                    <TouchableOpacity className="bg-[#f2b90d] px-4 py-2 rounded-full">
-                                        <Text className="text-[#181611] text-sm font-bold">Vakitleri Gör</Text>
+                                    <TouchableOpacity onPress={() => Linking.openURL("https://namazvakitleri.diyanet.gov.tr/tr-TR")}
+                                        className="bg-[#f2b90d] px-4 py-2 rounded-full">
+                                        <Text className="text-[#181611] text-sm font-bold">Diyanet</Text>
                                     </TouchableOpacity>
                                 </View>
                             </View>
@@ -90,7 +94,7 @@ export default function EidGreetingScreen() {
 
                     {/* Bottom Actions */}
                     <View className="px-4 flex-row gap-4 mt-4">
-                        <TouchableOpacity className="flex-1 bg-[#393528] h-14 rounded-full flex-row items-center justify-center border border-white/5 active:bg-[#4a4534]">
+                        <TouchableOpacity onPress={() => router.push("/dualar")} className="flex-1 bg-[#393528] h-14 rounded-full flex-row items-center justify-center border border-white/5 active:bg-[#4a4534]">
                             <BookOpen size={20} color="white" className="mr-2" />
                             <Text className="text-white font-bold text-base ml-2">Dualar</Text>
                         </TouchableOpacity>

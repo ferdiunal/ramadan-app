@@ -20,8 +20,17 @@ export interface SettingItem {
 class DatabaseService {
     private db: SQLite.SQLiteDatabase | null = null;
 
-    async init() {
-        if (this.db) return;
+    private ready?: Promise<void>;
+
+    init() {
+        this.ready ??= this.open().catch(error => {
+            this.ready = undefined;
+            throw error;
+        });
+        return this.ready;
+    }
+
+    private async open() {
 
         try {
             this.db = await SQLite.openDatabaseAsync('ramazan_app.db');

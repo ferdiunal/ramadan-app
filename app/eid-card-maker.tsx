@@ -64,7 +64,7 @@ export default function EidCardMakerScreen() {
                                         className="text-lg italic font-medium text-center"
                                         style={{ color: textColor }}
                                     >
-                                        "{message || 'Hayırlı Bayramlar dilerim...'}"
+                                        &quot;{message || 'Hayırlı Bayramlar dilerim...'}&quot;
                                     </Text>
                                 </View>
                             </ImageBackground>

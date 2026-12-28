@@ -98,7 +98,7 @@ export default function KitchenScreen() {
                                     <Minus size={14} color={colors.textMuted} />
                                 </TouchableOpacity>
                                 <Text className="mx-3 text-sm font-bold text-accent dark:text-accent-dark tabular-nums">{portionCount} Kişi</Text>
-                                <TouchableOpacity onPress={() => setPortionCount(p => p + 1)}>
+                                <TouchableOpacity accessibilityLabel="Porsiyon artır" onPress={() => setPortionCount(p => p + 1)}>
                                     <Plus size={14} color={colors.textMuted} />
                                 </TouchableOpacity>
                             </View>
@@ -149,6 +149,8 @@ export default function KitchenScreen() {
                                     {category.items.map((item, index) => (
                                         <TouchableOpacity
                                             key={item.id}
+                                            accessibilityRole="checkbox"
+                                            aria-checked={item.checked}
                                             onPress={() => toggleItem(category.id, item.id)}
                                             activeOpacity={0.7}
                                             className={`flex-row items-center p-4 ${index !== category.items.length - 1 ? 'border-b border-border/40 dark:border-border-dark/40' : ''}`}
@@ -273,7 +275,7 @@ export default function KitchenScreen() {
                                 <Text className="text-lg font-semibold text-accent dark:text-accent-dark mb-1">Mercimek Çorbası</Text>
                                 <View className="flex-row items-start gap-2 mt-2">
                                     <CheckCircle2 size={14} color={colors.success} className="mt-0.5" />
-                                    <Text className="text-xs text-foreground-muted dark:text-foreground-muted-dark italic leading-relaxed flex-1">"Mideyi yormayan ve uzun süreli tokluk sağlayan lif kaynağı olduğu için seçildi."</Text>
+                                    <Text className="text-xs text-foreground-muted dark:text-foreground-muted-dark italic leading-relaxed flex-1">&quot;Mideyi yormayan ve uzun süreli tokluk sağlayan lif kaynağı olduğu için seçildi.&quot;</Text>
                                 </View>
                             </View>
 
@@ -284,7 +286,7 @@ export default function KitchenScreen() {
                                 <Text className="text-lg font-semibold text-foreground dark:text-foreground-dark mb-1">Hünkar Beğendi</Text>
                                 <View className="flex-row items-start gap-2 mt-2">
                                     <Sparkles size={14} color={colors.accent} className="mt-0.5" />
-                                    <Text className="text-xs text-foreground-muted dark:text-foreground-muted-dark italic leading-relaxed flex-1">"Misafirleriniz için klasik ve sunumu şık bir lezzet. Protein dengesi ideal."</Text>
+                                    <Text className="text-xs text-foreground-muted dark:text-foreground-muted-dark italic leading-relaxed flex-1">&quot;Misafirleriniz için klasik ve sunumu şık bir lezzet. Protein dengesi ideal.&quot;</Text>
                                 </View>
                             </View>
 
@@ -294,7 +296,7 @@ export default function KitchenScreen() {
                                 <Text className="text-lg font-semibold text-foreground dark:text-foreground-dark mb-1">Güllaç</Text>
                                 <View className="flex-row items-start gap-2 mt-2">
                                     <CheckCircle2 size={14} color={colors.success} className="mt-0.5" />
-                                    <Text className="text-xs text-foreground-muted dark:text-foreground-muted-dark italic leading-relaxed flex-1">"Hafif sütlü tatlı, ağır yemek sonrası kan şekerini dengeli yükseltir."</Text>
+                                    <Text className="text-xs text-foreground-muted dark:text-foreground-muted-dark italic leading-relaxed flex-1">&quot;Hafif sütlü tatlı, ağır yemek sonrası kan şekerini dengeli yükseltir.&quot;</Text>
                                 </View>
                             </View>
 

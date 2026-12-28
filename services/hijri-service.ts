@@ -1,11 +1,20 @@
-/**
- * Hijri (İslami) Takvim Servisi
- * 
- * Bu servis Intl.DateTimeFormat API'sini kullanarak Miladi tarihlerini
- * Hicri (İslami) takvime çevirir. "islamic-umalqura" takvimi kullanılır
- * çünkü bu Suudi Arabistan'da resmi olarak kullanılan ve en yaygın
- * kabul gören Hicri takvimdir.
- */
+import { addDays, differenceInCalendarDays, parseISO, startOfDay } from "date-fns";
+
+// Diyanet ay başlangıçları, 1 Muharrem 1448'den itibaren. Son tarih üst sınırdır.
+// https://vakithesaplama.diyanet.gov.tr/dinigunler.php?yil=2026
+// https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=154 (2027)
+// https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=185 (2028)
+const monthStarts = [
+    "2026-06-16", "2026-07-15", "2026-08-14", "2026-09-12", "2026-10-12", "2026-11-10",
+    "2026-12-10", "2027-01-09", "2027-02-08", "2027-03-09", "2027-04-08", "2027-05-07",
+    "2027-06-06", "2027-07-05", "2027-08-03", "2027-09-02", "2027-10-01", "2027-10-31",
+    "2027-11-29", "2027-12-29", "2028-01-28", "2028-02-26", "2028-03-27", "2028-04-26",
+    "2028-05-25",
+].map(value => parseISO(value));
+
+const fallback = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+    day: "numeric", month: "numeric", year: "numeric",
+});
 
 // Hicri ay isimleri (Türkçe)
 const HIJRI_MONTHS_TR: Record<number, string> = {
@@ -40,35 +49,21 @@ export interface RamadanStatus {
     ramadanEndDate?: Date;      // Ramazan bitiş tarihi (Miladi)
 }
 
-/**
- * Intl.DateTimeFormat kullanarak Hicri tarih bilgisini çıkarır.
- * 
- * @param date - Miladi tarih
- * @returns Hicri tarih bileşenleri
- */
 export function getHijriDate(date: Date): HijriDate {
-    // islamic-umalqura takvimi ile tarih formatla
-    // Bu takvim Suudi Arabistan resmi takvimi ve en yaygın kullanılan Hicri takvimdir
-    const formatter = new Intl.DateTimeFormat("tr-u-ca-islamic-umalqura", {
-        day: "numeric",
-        month: "numeric",
-        year: "numeric",
-    });
-
-    const parts = formatter.formatToParts(date);
-
-    let day = 1;
-    let month = 1;
-    let year = 1445;
-
-    for (const part of parts) {
-        if (part.type === "day") {
-            day = parseInt(part.value, 10);
-        } else if (part.type === "month") {
-            month = parseInt(part.value, 10);
-        } else if (part.type === "year") {
-            year = parseInt(part.value, 10);
-        }
+    const index = monthStarts.findIndex(start => start > date) - 1;
+    let year: number;
+    let month: number;
+    let day: number;
+    if (index >= 0) {
+        year = 1448 + Math.floor(index / 12);
+        month = index % 12 + 1;
+        day = differenceInCalendarDays(date, monthStarts[index]) + 1;
+    } else {
+        const parts = fallback.formatToParts(date);
+        const number = (type: string) => Number(parts.find(part => part.type === type)?.value);
+        year = number("year");
+        month = number("month");
+        day = number("day");
     }
 
     const monthName = HIJRI_MONTHS_TR[month] || `Ay ${month}`;
@@ -94,91 +89,49 @@ export function isRamadan(date: Date): boolean {
     return hijri.month === 9; // Ramazan = 9. ay
 }
 
-/**
- * Ramazan durumu ve sayaç bilgisi döndürür.
- * - Ramazan ayındaysa: Kaçıncı gün olduğu
- * - Ramazan ayında değilse: Ramazan'a kalan gün sayısı
- * 
- * @param date - Kontrol edilecek tarih
- * @returns RamadanStatus
- */
-export function getRamadanStatus(date: Date = new Date()): RamadanStatus {
-    const hijri = getHijriDate(date);
-
-    // Ramazan ayındaysak
+/** Mevcut veya sıradaki Ramazan'ın ilk ve son oruç günü. */
+export function getRamadanRange(date: Date) {
+    const today = startOfDay(date);
+    const hijri = getHijriDate(today);
+    let start = today;
     if (hijri.month === 9) {
-        // Bayrama kalan gün (Ramazan 30 gün kabul edilir)
-        const daysUntilEid = 30 - hijri.day + 1;
-
-        return {
-            isRamadan: true,
-            currentDay: hijri.day,
-            daysUntilEid,
-        };
+        start = addDays(today, 1 - hijri.day);
+    } else {
+        const next = monthStarts.find((value, index) => index % 12 === 8 && value > today);
+        if (next && differenceInCalendarDays(next, today) <= 355) {
+            start = next;
+        } else {
+            // Diyanet tablosu dışında cihaz takviminde bir sonraki Ramazan'ı bul.
+            for (let offset = 1; offset <= 355; offset++) {
+                start = addDays(today, offset);
+                if (isRamadan(start)) break;
+            }
+            if (!isRamadan(start)) throw new Error("Hicri takvim desteklenmiyor");
+        }
     }
+    const length = isRamadan(addDays(start, 29)) ? 30 : 29;
+    return { start, end: addDays(start, length - 1), length };
+}
 
-    // Ramazan ayında değilsek, Ramazan'a kalan gün hesapla
-    // Bu hesaplama yaklaşık bir değerdir
-    const daysUntilRamadan = calculateDaysUntilRamadan(date, hijri);
-    const ramadanStartDate = estimateRamadanStartDate(date, hijri);
-
+export function getRamadanStatus(date: Date = new Date()): RamadanStatus {
+    const { start, end } = getRamadanRange(date);
+    const dates = { ramadanStartDate: start, ramadanEndDate: end };
+    const daysUntilRamadan = differenceInCalendarDays(start, date);
+    if (daysUntilRamadan > 0) {
+        return { ...dates, isRamadan: false, daysUntilRamadan };
+    }
     return {
-        isRamadan: false,
-        daysUntilRamadan,
-        ramadanStartDate,
+        ...dates,
+        isRamadan: true,
+        currentDay: 1 - daysUntilRamadan,
+        daysUntilEid: differenceInCalendarDays(end, date) + 1,
     };
 }
 
-/**
- * Ramazan'a kalan gün sayısını hesaplar.
- * 
- * Her Hicri ay yaklaşık 29.5 gün olduğundan, bu hesaplama yaklaşık bir değerdir.
- * Gerçek Ramazan başlangıcı hilal gözlemine bağlıdır.
- */
-function calculateDaysUntilRamadan(date: Date, hijri: HijriDate): number {
-    const currentMonth = hijri.month;
-    const currentDay = hijri.day;
-
-    // Ramazan = 9. ay
-    // Eğer Ramazan'dan sonraysak (ay > 9), gelecek yılın Ramazan'ına bak
-    if (currentMonth >= 9) {
-        // 12 - currentMonth + 9 = Ramazan'a kalan ay sayısı
-        const monthsRemaining = (12 - currentMonth) + 9;
-        const daysInCurrentMonth = 30 - currentDay; // Mevcut aydan kalan gün
-        return daysInCurrentMonth + (monthsRemaining - 1) * 30; // Yaklaşık
-    } else {
-        // Ramazan'dan önceyiz
-        const monthsRemaining = 9 - currentMonth;
-        const daysInCurrentMonth = 30 - currentDay;
-        return daysInCurrentMonth + (monthsRemaining - 1) * 30;
-    }
-}
-
-/**
- * Ramazan başlangıç tarihini tahmin eder (Miladi).
- */
-function estimateRamadanStartDate(date: Date, hijri: HijriDate): Date {
-    const daysUntilRamadan = calculateDaysUntilRamadan(date, hijri);
-    const ramadanStart = new Date(date);
-    ramadanStart.setDate(ramadanStart.getDate() + daysUntilRamadan);
-    return ramadanStart;
-}
-
-/**
- * Kadir Gecesi kontrolü yapar.
- * 
- * Kadir Gecesi, Ramazan'ın son 10 gününün tek gecelerinde aranır.
- * Geleneksel olarak 27. gece kabul edilir.
- * 
- * @param date - Kontrol edilecek tarih
- * @returns Kadir Gecesi mi?
- */
+// 27. gece, 26 Ramazan akşamı başlar.
 export function isLailatulQadr(date: Date): boolean {
     const hijri = getHijriDate(date);
-
-    // Ramazan ayının 27. gecesi (26. günün akşamı - 27. günün gecesi)
-    // İslami takvimde gece önceki güne aittir, bu yüzden 27. gün kontrolü yapıyoruz
-    return hijri.month === 9 && hijri.day === 27;
+    return hijri.month === 9 && hijri.day === 26;
 }
 
 /**
@@ -220,8 +173,8 @@ export function getIslamicSpecialDay(date: Date): string | null {
     // Aşure Günü (10 Muharrem)
     if (month === 1 && day === 10) return "Aşure Günü";
 
-    // Mevlid Kandili (12 Rebiülevvel)
-    if (month === 3 && day === 12) return "Mevlid Kandili";
+    // Mevlid Kandili (11 Rebiülevvel)
+    if (month === 3 && day === 11) return "Mevlid Kandili";
 
     // Üç Aylar Başlangıcı (1 Recep)
     if (month === 7 && day === 1) return "Üç Aylar Başlangıcı";
@@ -235,17 +188,16 @@ export function getIslamicSpecialDay(date: Date): string | null {
         }
     }
 
-    // Miraç Kandili (27 Recep)
-    if (month === 7 && day === 27) return "Miraç Kandili";
+    // Miraç Kandili (26 Recep)
+    if (month === 7 && day === 26) return "Miraç Kandili";
 
-    // Berat Kandili (15 Şaban)
-    if (month === 8 && day === 15) return "Berat Kandili";
+    // Berat Kandili (14 Şaban)
+    if (month === 8 && day === 14) return "Berat Kandili";
 
     // Ramazan Başlangıcı (1 Ramazan)
     if (month === 9 && day === 1) return "Ramazan Başlangıcı";
 
-    // Kadir Gecesi (27 Ramazan)
-    if (month === 9 && day === 27) return "Kadir Gecesi";
+    if (isLailatulQadr(date)) return "Kadir Gecesi";
 
     // Ramazan Arefesi (Şevval'den önceki gün)
     if (month === 9) {

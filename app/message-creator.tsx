@@ -10,7 +10,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Alert, Dimensions, Modal, ScrollView, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, Modal, ScrollView, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PageHeader } from '@/components/PageHeader';
@@ -19,8 +19,6 @@ import { TEMPLATE_CATEGORIES } from '@/contents/special-day-templates';
 import { useSpecialDays } from '@/hooks/use-special-days';
 import { useThemeColors } from '@/hooks/use-theme-color';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_WIDTH = SCREEN_WIDTH - 48;
 
 export default function MessageCreatorScreen() {
     const { dayId } = useLocalSearchParams<{ dayId: string }>();
@@ -32,7 +30,7 @@ export default function MessageCreatorScreen() {
     const [selectedTemplateIndex, setSelectedTemplateIndex] = useState(0);
     const [recipientName, setRecipientName] = useState('');
     const [isEditing, setIsEditing] = useState(false);
-    const [customText, setCustomText] = useState('');
+    const [customText, setCustomText] = useState<string | null>(null);
     const [showShareSheet, setShowShareSheet] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
@@ -49,9 +47,9 @@ export default function MessageCreatorScreen() {
     // Mesaj metni (isim değişkeni uygulanmış)
     const messageText = useMemo(() => {
         if (!activeTemplate) return '';
-        const text = isEditing ? customText : activeTemplate.text;
+        const text = customText ?? activeTemplate.text;
         return text.replace(/\{isim\}/g, recipientName || 'Sevgili');
-    }, [activeTemplate, recipientName, isEditing, customText]);
+    }, [activeTemplate, recipientName, customText]);
 
     // Şablon değiştir
     const handleTemplateChange = (direction: 'prev' | 'next') => {
@@ -65,12 +63,13 @@ export default function MessageCreatorScreen() {
                 prev < filteredTemplates.length - 1 ? prev + 1 : 0
             );
         }
+        setCustomText(null);
         setIsEditing(false);
     };
 
     // Düzenleme modunu aç
     const handleEdit = () => {
-        setCustomText(activeTemplate?.text || '');
+        setCustomText(messageText);
         setIsEditing(true);
     };
 
@@ -87,11 +86,11 @@ export default function MessageCreatorScreen() {
             if (platform === 'whatsapp') {
                 // WhatsApp deep link
                 const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(messageText)}`;
-                // Linking.openURL(whatsappUrl);
+                await Linking.openURL(whatsappUrl);
             } else if (platform === 'sms') {
                 // SMS deep link
                 const smsUrl = `sms:?body=${encodeURIComponent(messageText)}`;
-                // Linking.openURL(smsUrl);
+                await Linking.openURL(smsUrl);
             } else {
                 await Share.share({
                     message: messageText,
@@ -145,6 +144,8 @@ export default function MessageCreatorScreen() {
                     >
                         <TouchableOpacity
                             onPress={() => {
+                                setCustomText(null);
+                                setIsEditing(false);
                                 setSelectedCategory(null);
                                 setSelectedTemplateIndex(0);
                             }}
@@ -163,6 +164,8 @@ export default function MessageCreatorScreen() {
                             <TouchableOpacity
                                 key={cat.id}
                                 onPress={() => {
+                                    setCustomText(null);
+                                    setIsEditing(false);
                                     setSelectedCategory(cat.id);
                                     setSelectedTemplateIndex(0);
                                 }}
@@ -198,7 +201,8 @@ export default function MessageCreatorScreen() {
                             {/* Mesaj Metni */}
                             {isEditing ? (
                                 <TextInput
-                                    value={customText.replace(/\{isim\}/g, recipientName || '{isim}')}
+                                    accessibilityLabel="Mesaj metni"
+                                    value={customText ?? ""}
                                     onChangeText={setCustomText}
                                     multiline
                                     className="text-white text-lg leading-relaxed flex-1"

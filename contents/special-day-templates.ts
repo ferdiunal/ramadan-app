@@ -104,7 +104,7 @@ export const SPECIAL_DAYS: SpecialDay[] = [
         emoji: '🕯️',
         category: 'kandil',
         hijriMonth: 3, // Rebiülevvel
-        hijriDay: 12,
+        hijriDay: 11,
         backgrounds: ['#4A90A4', '#5BA3B8', '#6BB6CC'],
         templates: [
             {
@@ -131,7 +131,7 @@ export const SPECIAL_DAYS: SpecialDay[] = [
         emoji: '🌟',
         category: 'kandil',
         hijriMonth: 7, // Receb (ilk Cuma gecesi)
-        hijriDay: 1, // Yaklaşık (ilk Perşembe→Cuma gecesi)
+        weekDay: 4, // Recep ayının ilk perşembesi
         backgrounds: ['#6B5B95', '#7B6BA5', '#8B7BB5'],
         templates: [
             {
@@ -158,7 +158,7 @@ export const SPECIAL_DAYS: SpecialDay[] = [
         emoji: '🚀',
         category: 'kandil',
         hijriMonth: 7, // Receb
-        hijriDay: 27,
+        hijriDay: 26,
         backgrounds: ['#1E3A5F', '#2E4A6F', '#3E5A7F'],
         templates: [
             {
@@ -185,7 +185,7 @@ export const SPECIAL_DAYS: SpecialDay[] = [
         emoji: '📜',
         category: 'kandil',
         hijriMonth: 8, // Şaban
-        hijriDay: 15,
+        hijriDay: 14,
         backgrounds: ['#2C5530', '#3C6540', '#4C7550'],
         templates: [
             {
@@ -214,7 +214,7 @@ export const SPECIAL_DAYS: SpecialDay[] = [
         emoji: '💎',
         category: 'gece',
         hijriMonth: 9, // Ramazan
-        hijriDay: 27, // Geleneksel olarak 27. gece
+        hijriDay: 26, // Geleneksel olarak 27. gece
         backgrounds: ['#FFD700', '#FFC200', '#FFB300'],
         templates: [
             {

@@ -1,5 +1,5 @@
 import FloatingTabBar from '@/components/ui/FloatingTabBar';
-import { Tabs } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
 import { Calendar, Compass, House, Utensils } from 'lucide-react-native';
 import React from 'react';
 
@@ -11,7 +11,7 @@ export default function TabLayout() {
                 headerShown: false,
             }}>
             <Tabs.Screen
-                name="index"
+                name="home"
                 options={{
                     title: 'Ana Sayfa',
                     tabBarIcon: ({ color }) => <House size={28} color={color} />,

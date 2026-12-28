@@ -1,11 +1,11 @@
 import { useThemeColors } from '@/hooks/use-theme-color';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from 'expo-router';
 import { Coordinates, Qibla } from 'adhan';
 import * as Location from 'expo-location';
 import { Magnetometer } from 'expo-sensors';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Platform, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { Easing, interpolate, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,41 +22,38 @@ export default function QiblaScreen() {
     const navigation = useNavigation();
 
     // State
-    const [hasPermission, setHasPermission] = useState<boolean | null>(null);
     const [location, setLocation] = useState<Location.LocationObject | null>(null);
     const [qiblaAngle, setQiblaAngle] = useState<number>(0);
     const [distance, setDistance] = useState<number>(0);
     const [accuracy, setAccuracy] = useState<string>('Düşük');
     const [locationName, setLocationName] = useState<string>('Konum Bekleniyor...');
-    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(true);
     const [showCalibrationModal, setShowCalibrationModal] = useState(false);
 
     // Animations
     const heading = useSharedValue(0); // 0-360
-    const qiblaIndicator = useSharedValue(0);
 
     const refreshLocation = useCallback(async () => {
-        setIsRefreshing(true);
         try {
             // 1. Request Permissions
             const { status } = await Location.requestForegroundPermissionsAsync();
             if (status !== 'granted') {
-                setHasPermission(false);
+                setLocationName("Konum izni gerekli");
                 Alert.alert('İzin Gerekli', 'Kıble yönünü bulmak için konum iznine ihtiyacımız var.');
                 setIsRefreshing(false);
                 return;
             }
-            setHasPermission(true);
 
             // 2. Get Location
             const loc = await Location.getCurrentPositionAsync({
                 accuracy: Location.Accuracy.High,
             });
             setLocation(loc);
+            setLocationName("Konum Alındı");
 
             // Reverse Geocode
             try {
-                const reverseGeocode = await Location.reverseGeocodeAsync({
+                const reverseGeocode = Platform.OS === "web" ? [] : await Location.reverseGeocodeAsync({
                     latitude: loc.coords.latitude,
                     longitude: loc.coords.longitude
                 });
@@ -75,7 +72,6 @@ export default function QiblaScreen() {
             const coords = new Coordinates(loc.coords.latitude, loc.coords.longitude);
             const qibla = Qibla(coords);
             setQiblaAngle(qibla);
-            qiblaIndicator.value = qibla;
 
             // Approximate distance to Mecca
             const R = 6371; // km
@@ -93,11 +89,20 @@ export default function QiblaScreen() {
         } finally {
             setIsRefreshing(false);
         }
-    }, [qiblaIndicator]);
+    }, []);
+
+    const handleRefresh = () => {
+        setIsRefreshing(true);
+        void refreshLocation();
+    };
 
     useEffect(() => {
-        refreshLocation();
+        const timer = setTimeout(refreshLocation, 0);
+        return () => clearTimeout(timer);
+    }, [refreshLocation]);
 
+    useEffect(() => {
+        if (Platform.OS === "web") return;
         // 4. Subscribe to Magnetometer
         Magnetometer.setUpdateInterval(100);
         const subscription = Magnetometer.addListener((data) => {
@@ -114,7 +119,7 @@ export default function QiblaScreen() {
             }
 
             // Smooth transition
-            heading.value = withTiming(angle, { duration: 100, easing: Easing.linear });
+            heading.set(withTiming(angle, { duration: 100, easing: Easing.linear }));
 
             // Check calibration/accuracy
             const magnitude = Math.sqrt(data.x * data.x + data.y * data.y + data.z! * data.z!);
@@ -128,7 +133,7 @@ export default function QiblaScreen() {
         return () => {
             subscription && subscription.remove();
         };
-    }, [refreshLocation, heading]);
+    }, [heading]);
 
     const compassStyle = useAnimatedStyle(() => {
         return {
@@ -137,7 +142,6 @@ export default function QiblaScreen() {
     });
 
     const isAligned = useDerivedValue(() => {
-        const diff = Math.abs(heading.value - qiblaAngle);
         const normalizedBodyHeading = heading.value;
         const diffAngle = Math.abs(normalizedBodyHeading - qiblaAngle);
         const trueDiff = Math.min(diffAngle, 360 - diffAngle);
@@ -156,7 +160,7 @@ export default function QiblaScreen() {
     });
 
     return (
-        <Pressable onPress={refreshLocation} className="flex-1 bg-background dark:bg-background-dark relative">
+        <Pressable onPress={handleRefresh} className="flex-1 bg-background dark:bg-background-dark relative">
             {/* Loading Overlay */}
             {isRefreshing && (
                 <View className="absolute inset-0 z-50 bg-black/50 items-center justify-center">
@@ -223,7 +227,7 @@ export default function QiblaScreen() {
                     </TouchableOpacity>
                     <Text className="text-xl font-bold text-foreground dark:text-foreground-dark">Kıble Bulucu</Text>
                     <TouchableOpacity
-                        onPress={refreshLocation}
+                        onPress={handleRefresh}
                         className="w-10 h-10 items-center justify-center"
                     >
                         <MaterialIcons name="refresh" size={24} color={colors.accent} />
@@ -298,7 +302,7 @@ export default function QiblaScreen() {
                         <View className="flex-row items-center gap-2">
                             <MaterialIcons name="location-on" size={16} color={colors.accent} />
                             <Text className="text-foreground-muted dark:text-foreground-muted-dark font-medium">
-                                Mekke'ye Uzaklık: {distance} km
+                                Mekke’ye Uzaklık: {distance} km
                             </Text>
                         </View>
                     )}
@@ -315,4 +319,3 @@ export default function QiblaScreen() {
         </Pressable>
     );
 }
-
