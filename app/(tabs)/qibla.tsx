@@ -40,7 +40,7 @@ export default function QiblaScreen() {
             if (status !== 'granted') {
                 setLocationName("Konum izni gerekli");
                 Alert.alert('İzin Gerekli', 'Kıble yönünü bulmak için konum iznine ihtiyacımız var.');
-                setIsRefreshing(false);
+                setLocation(null);
                 return;
             }
 
@@ -48,6 +48,20 @@ export default function QiblaScreen() {
             const loc = await Location.getCurrentPositionAsync({
                 accuracy: Location.Accuracy.High,
             });
+            // 3. Calculate Qibla
+            const coords = new Coordinates(loc.coords.latitude, loc.coords.longitude);
+            const qibla = Qibla(coords);
+            setQiblaAngle(qibla);
+
+            // Approximate distance to Mecca
+            const R = 6371; // km
+            const dLat = (21.4225 - loc.coords.latitude) * Math.PI / 180;
+            const dLon = (39.8262 - loc.coords.longitude) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(loc.coords.latitude * Math.PI / 180) * Math.cos(21.4225 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            setDistance(Math.round(R * c));
             setLocation(loc);
             setLocationName("Konum Alındı");
 
@@ -67,24 +81,10 @@ export default function QiblaScreen() {
                 console.log("Geocoding error", e);
                 setLocationName("Konum Alındı");
             }
-
-            // 3. Calculate Qibla
-            const coords = new Coordinates(loc.coords.latitude, loc.coords.longitude);
-            const qibla = Qibla(coords);
-            setQiblaAngle(qibla);
-
-            // Approximate distance to Mecca
-            const R = 6371; // km
-            const dLat = (21.4225 - loc.coords.latitude) * Math.PI / 180;
-            const dLon = (39.8262 - loc.coords.longitude) * Math.PI / 180;
-            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(loc.coords.latitude * Math.PI / 180) * Math.cos(21.4225 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            setDistance(Math.round(R * c));
-
         } catch (error) {
-            console.error("Location refresh error:", error);
+            setLocation(null);
+            setLocationName("Konum alınamadı");
+            console.warn("Location refresh error:", error);
             Alert.alert("Hata", "Konum güncellenemedi.");
         } finally {
             setIsRefreshing(false);
@@ -92,6 +92,7 @@ export default function QiblaScreen() {
     }, []);
 
     const handleRefresh = () => {
+        if (isRefreshing) return;
         setIsRefreshing(true);
         void refreshLocation();
     };
@@ -141,7 +142,9 @@ export default function QiblaScreen() {
         };
     });
 
+    const hasLocation = location !== null;
     const isAligned = useDerivedValue(() => {
+        if (!hasLocation) return false;
         const normalizedBodyHeading = heading.value;
         const diffAngle = Math.abs(normalizedBodyHeading - qiblaAngle);
         const trueDiff = Math.min(diffAngle, 360 - diffAngle);
@@ -234,64 +237,77 @@ export default function QiblaScreen() {
                     </TouchableOpacity>
                 </View>
 
-                {/* Status Badge */}
-                <View className="items-center mt-4 mb-8">
-                    <View className="flex-row items-center gap-2 px-3 py-1.5 rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark">
-                        <View className={`w-2 h-2 rounded-full ${accuracy === 'Yüksek' ? 'bg-green-500' : 'bg-yellow-500'}`} />
-                        <Text className="text-[10px] uppercase font-bold tracking-widest text-foreground-muted dark:text-foreground-muted-dark">
-                            {accuracy} Doğruluk
-                        </Text>
-                    </View>
-                </View>
-
-                {/* Compass Container */}
-                <View className="flex-1 items-center justify-center">
-                    <View className="relative w-[300px] h-[300px] items-center justify-center">
-                        {/* Glow Effect */}
-                        <Animated.View
-                            style={[glowStyle]}
-                            className="absolute inset-0 rounded-full bg-accent blur-3xl"
-                        />
-
-                        {/* Outer Ring Static */}
-                        <View className="absolute inset-0 rounded-full border-2 border-border dark:border-border-dark opacity-20" />
-
-                        {/* Rotating Compass Dial */}
-                        <Animated.View style={[{ width: '100%', height: '100%' }, compassStyle]}>
-                            {/* N-S-E-W Markers */}
-                            <View className="absolute top-4 left-1/2 -ml-2"><Text className="font-bold text-red-500">N</Text></View>
-                            <View className="absolute bottom-4 left-1/2 -ml-2"><Text className="font-bold text-foreground-muted">S</Text></View>
-                            <View className="absolute right-4 top-1/2 -mt-3"><Text className="font-bold text-foreground-muted">E</Text></View>
-                            <View className="absolute left-4 top-1/2 -mt-3"><Text className="font-bold text-foreground-muted">W</Text></View>
-
-                            {/* Ticks */}
-                            <View className="absolute inset-4 rounded-full border border-accent/20" />
-
-                            {/* Qibla Marker (Attached to Dial) */}
-                            <View
-                                style={{
-                                    position: 'absolute',
-                                    top: 0, left: 0, right: 0, bottom: 0,
-                                    transform: [{ rotate: `${qiblaAngle}deg` }]
-                                }}
-                            >
-                                <View className="items-center mt-8">
-                                    <MaterialIcons name="mosque" size={32} color={colors.accent} />
-                                    <View className="w-0.5 h-16 bg-accent/50 rounded-full mt-1" />
-                                </View>
+                {hasLocation ? (
+                    <>
+                        {/* Status Badge */}
+                        <View className="items-center mt-4 mb-8">
+                            <View className="flex-row items-center gap-2 px-3 py-1.5 rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark">
+                                <View className={`w-2 h-2 rounded-full ${accuracy === 'Yüksek' ? 'bg-green-500' : 'bg-yellow-500'}`} />
+                                <Text className="text-[10px] uppercase font-bold tracking-widest text-foreground-muted dark:text-foreground-muted-dark">
+                                    {accuracy} Doğruluk
+                                </Text>
                             </View>
-                        </Animated.View>
-
-                        {/* Center Info */}
-                        <View className="absolute bg-background/80 dark:bg-background-dark/80 backdrop-blur-md w-32 h-32 rounded-full items-center justify-center border border-accent/20 z-10">
-                            <Text className="text-3xl font-extrabold text-foreground dark:text-foreground-dark">{Math.round(qiblaAngle)}°</Text>
-                            <Text className="text-[10px] font-bold text-accent uppercase tracking-widest mt-1">KIBLE</Text>
                         </View>
 
-                        {/* Static Phone Top Indicator */}
-                        <View className="absolute -top-6 w-1 h-4 bg-red-500 rounded-full" />
+                        {/* Compass Container */}
+                        <View className="flex-1 items-center justify-center">
+                            <View testID="qibla-compass" className="relative w-[300px] h-[300px] items-center justify-center">
+                                {/* Glow Effect */}
+                                <Animated.View
+                                    style={[glowStyle]}
+                                    className="absolute inset-0 rounded-full bg-accent blur-3xl"
+                                />
+
+                                {/* Outer Ring Static */}
+                                <View className="absolute inset-0 rounded-full border-2 border-border dark:border-border-dark opacity-20" />
+
+                                {/* Rotating Compass Dial */}
+                                <Animated.View style={[{ width: '100%', height: '100%' }, compassStyle]}>
+                                    {/* N-S-E-W Markers */}
+                                    <View className="absolute top-4 left-1/2 -ml-2"><Text className="font-bold text-red-500">N</Text></View>
+                                    <View className="absolute bottom-4 left-1/2 -ml-2"><Text className="font-bold text-foreground-muted">S</Text></View>
+                                    <View className="absolute right-4 top-1/2 -mt-3"><Text className="font-bold text-foreground-muted">E</Text></View>
+                                    <View className="absolute left-4 top-1/2 -mt-3"><Text className="font-bold text-foreground-muted">W</Text></View>
+
+                                    {/* Ticks */}
+                                    <View className="absolute inset-4 rounded-full border border-accent/20" />
+
+                                    {/* Qibla Marker (Attached to Dial) */}
+                                    <View
+                                        style={{
+                                            position: 'absolute',
+                                            top: 0, left: 0, right: 0, bottom: 0,
+                                            transform: [{ rotate: `${qiblaAngle}deg` }]
+                                        }}
+                                    >
+                                        <View className="items-center mt-8">
+                                            <MaterialIcons name="mosque" size={32} color={colors.accent} />
+                                            <View className="w-0.5 h-16 bg-accent/50 rounded-full mt-1" />
+                                        </View>
+                                    </View>
+                                </Animated.View>
+
+                                {/* Center Info */}
+                                <View className="absolute bg-background/80 dark:bg-background-dark/80 backdrop-blur-md w-32 h-32 rounded-full items-center justify-center border border-accent/20 z-10">
+                                    <Text className="text-3xl font-extrabold text-foreground dark:text-foreground-dark">{Math.round(qiblaAngle)}°</Text>
+                                    <Text className="text-[10px] font-bold text-accent uppercase tracking-widest mt-1">KIBLE</Text>
+                                </View>
+
+                                {/* Static Phone Top Indicator */}
+                                <View className="absolute -top-6 w-1 h-4 bg-red-500 rounded-full" />
+                            </View>
+                        </View>
+                    </>
+                ) : (
+                    <View className="flex-1 items-center justify-center">
+                        <MaterialIcons name="location-off" size={56} color={colors.textMuted} />
+                        {!isRefreshing && (
+                            <TouchableOpacity onPress={handleRefresh} className="mt-4 px-5 py-3 rounded-xl bg-accent">
+                                <Text className="font-bold text-white">Konumu tekrar dene</Text>
+                            </TouchableOpacity>
+                        )}
                     </View>
-                </View>
+                )}
 
                 {/* Footer Info */}
                 <View className="mt-auto mb-8 items-center space-y-4">

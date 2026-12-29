@@ -55,7 +55,15 @@ for (const allowed of [true, false]) {
         await page.goto("/home");
         await page.getByLabel("Kıble").click();
         await expect(page.getByText(allowed ? "Konum Alındı" : "Konum izni gerekli")).toBeVisible();
-        if (allowed) await expect(page.getByText(/Mekke’ye Uzaklık: [1-9]\d+ km/)).toBeVisible();
+        const compass = page.getByTestId("qibla-compass");
+        if (!allowed) {
+            await expect(compass).toHaveCount(0);
+            await expect(page.getByText(/Mekke’ye Uzaklık/)).toHaveCount(0);
+            await context.grantPermissions(["geolocation"]);
+            await page.getByText("Konumu tekrar dene").click();
+        }
+        await expect(compass).toContainText(/[1-9]\d+°/);
+        await expect(page.getByText(/Mekke’ye Uzaklık: [1-9]\d+ km/)).toBeVisible();
         await page.getByText("Kalibrasyon İpuçları").click();
         await page.getByText("Anladım").click();
         await expect(page.getByText("Anladım")).toHaveCount(0);
