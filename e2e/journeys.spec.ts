@@ -70,6 +70,31 @@ for (const allowed of [true, false]) {
     });
 }
 
+test("qibla rechecks location and discards stale bearings after permission loss", async ({ page, context }) => {
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 39.9334, longitude: 32.8597 });
+    await page.goto("/home");
+    await page.getByLabel("Kıble", { exact: true }).click();
+    const compass = page.getByTestId("qibla-compass");
+    await expect(compass).toContainText("160°");
+    await page.getByLabel("Kıbleden geri dön").click();
+    await expect(page.getByTestId("ramadan-timer")).toBeVisible();
+    await context.clearPermissions();
+    await context.grantPermissions([]);
+    await page.getByLabel("Kıble", { exact: true }).click();
+    await expect(page.getByText("Konum izni gerekli")).toBeVisible();
+    await expect(compass).toHaveCount(0);
+    await expect(page.getByText(/Mekke’ye Uzaklık/)).toHaveCount(0);
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 41.0082, longitude: 28.9784 });
+    await page.getByText("Konumu tekrar dene").click();
+    await expect(compass).toContainText("152°");
+    await context.setGeolocation(null);
+    await page.getByLabel("Kıble konumunu yenile").click();
+    await expect(page.getByText("Konum alınamadı")).toBeVisible();
+    await expect(compass).toHaveCount(0);
+});
+
 test("dhikr counter advances and restores the next step", async ({ page }) => {
     await page.goto("/home");
     const counter = page.getByLabel("Zikir sayısını artır");

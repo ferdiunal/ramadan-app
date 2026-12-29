@@ -1,5 +1,24 @@
 import { test, expect } from "./fixtures";
 
+for (const path of ["/notification-detail", "/notification-detail?id=invalid"]) {
+    test(`invalid reminder link returns to settings • ${path}`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page).toHaveURL(/\/notifications$/);
+        await expect(page.getByTestId(/^setting-/)).toHaveCount(6);
+    });
+}
+
+test("direct reminder link uses saved prayer name and returns to settings on save", async ({ page }) => {
+    await page.goto("/notification-detail?id=aksam&label=Yatsı");
+    await expect(page.getByText("Akşam Ayarları", { exact: true })).toBeVisible();
+    await page.getByText("15 dk önce").click();
+    await page.getByText("Kaydet", { exact: true }).click();
+    await expect(page.getByTestId("setting-aksam")).toContainText("15 dk önce");
+    await page.reload();
+    await expect(page.getByTestId("setting-aksam")).toContainText("15 dk önce");
+    await expect(page.getByTestId("setting-yatsi")).toContainText("30 dk önce");
+});
+
 for (const allowed of [false, true]) {
     test(`test notification • permission ${allowed ? "granted" : "denied"}`, async ({ page, context }) => {
         await context.grantPermissions(allowed ? ["notifications"] : []);

@@ -1,10 +1,10 @@
 import { useThemeColors } from '@/hooks/use-theme-color';
+import { getCurrentLocation } from '@/services/location-service';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useNavigation } from 'expo-router';
+import { useIsFocused, useNavigation } from 'expo-router';
 import { Coordinates, Qibla } from 'adhan';
 import * as Location from 'expo-location';
-import { Magnetometer } from 'expo-sensors';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Platform, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { Easing, interpolate, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,14 +18,20 @@ const CALIBRATION_TIPS = [
 ];
 
 export default function QiblaScreen() {
+    const focused = useIsFocused();
+    return focused ? <QiblaCompass /> : null;
+}
+
+function QiblaCompass() {
     const colors = useThemeColors();
     const navigation = useNavigation();
+    const active = useRef(false);
 
     // State
     const [location, setLocation] = useState<Location.LocationObject | null>(null);
     const [qiblaAngle, setQiblaAngle] = useState<number>(0);
     const [distance, setDistance] = useState<number>(0);
-    const [accuracy, setAccuracy] = useState<string>('Düşük');
+    const [accuracy, setAccuracy] = useState<number | null>(null);
     const [locationName, setLocationName] = useState<string>('Konum Bekleniyor...');
     const [isRefreshing, setIsRefreshing] = useState(true);
     const [showCalibrationModal, setShowCalibrationModal] = useState(false);
@@ -37,6 +43,7 @@ export default function QiblaScreen() {
         try {
             // 1. Request Permissions
             const { status } = await Location.requestForegroundPermissionsAsync();
+            if (!active.current) return;
             if (status !== 'granted') {
                 setLocationName("Konum izni gerekli");
                 Alert.alert('İzin Gerekli', 'Kıble yönünü bulmak için konum iznine ihtiyacımız var.');
@@ -45,9 +52,10 @@ export default function QiblaScreen() {
             }
 
             // 2. Get Location
-            const loc = await Location.getCurrentPositionAsync({
+            const loc = await getCurrentLocation({
                 accuracy: Location.Accuracy.High,
             });
+            if (!active.current) return;
             // 3. Calculate Qibla
             const coords = new Coordinates(loc.coords.latitude, loc.coords.longitude);
             const qibla = Qibla(coords);
@@ -82,6 +90,7 @@ export default function QiblaScreen() {
                 setLocationName("Konum Alındı");
             }
         } catch (error) {
+            if (!active.current) return;
             setLocation(null);
             setLocationName("Konum alınamadı");
             console.warn("Location refresh error:", error);
@@ -98,54 +107,51 @@ export default function QiblaScreen() {
     };
 
     useEffect(() => {
+        active.current = true;
         const timer = setTimeout(refreshLocation, 0);
-        return () => clearTimeout(timer);
+        return () => {
+            active.current = false;
+            clearTimeout(timer);
+        };
     }, [refreshLocation]);
 
+    const hasLocation = location !== null;
     useEffect(() => {
-        if (Platform.OS === "web") return;
-        // 4. Subscribe to Magnetometer
-        Magnetometer.setUpdateInterval(100);
-        const subscription = Magnetometer.addListener((data) => {
-            let angle = 0;
-            if (data) {
-                let { x, y } = data;
-                if (Math.atan2) {
-                    angle = Math.atan2(y, x);
-                }
-                angle = angle * (180 / Math.PI);
-                // Adjust for magnetic northern hemisphere
-                angle = angle - 90;
-                angle = (angle + 360) % 360; // 0 is North
-            }
-
-            // Smooth transition
-            heading.set(withTiming(angle, { duration: 100, easing: Easing.linear }));
-
-            // Check calibration/accuracy
-            const magnitude = Math.sqrt(data.x * data.x + data.y * data.y + data.z! * data.z!);
-            if (magnitude >= 0.8 && magnitude <= 1.2) {
-                setAccuracy('Yüksek');
-            } else {
-                setAccuracy('Düşük');
-            }
-        });
+        if (Platform.OS === "web" || !hasLocation) return;
+        let cancelled = false;
+        let subscription: Location.LocationSubscription | undefined;
+        const onError = () => {
+            if (!cancelled) setAccuracy(null);
+        };
+        void Location.watchHeadingAsync(reading => {
+            if (cancelled) return;
+            const angle = reading.trueHeading >= 0 ? reading.trueHeading : reading.magHeading;
+            if (angle < 0) return onError();
+            // Cross north via the shorter arc instead of rotating a full turn.
+            const current = heading.get();
+            const delta = ((angle - current) % 360 + 540) % 360 - 180;
+            heading.set(withTiming(current + delta, { duration: 100, easing: Easing.linear }));
+            setAccuracy(reading.accuracy);
+        }, onError).then(watch => {
+            if (cancelled) watch.remove();
+            else subscription = watch;
+        }).catch(onError);
 
         return () => {
-            subscription && subscription.remove();
+            cancelled = true;
+            subscription?.remove();
         };
-    }, [heading]);
+    }, [hasLocation, heading]);
 
     const compassStyle = useAnimatedStyle(() => {
         return {
-            transform: [{ rotate: `${-heading.value}deg` }],
+            transform: [{ rotate: `${accuracy === null ? 0 : -heading.value}deg` }],
         };
     });
 
-    const hasLocation = location !== null;
     const isAligned = useDerivedValue(() => {
-        if (!hasLocation) return false;
-        const normalizedBodyHeading = heading.value;
+        if (!hasLocation || !accuracy) return false;
+        const normalizedBodyHeading = (heading.value % 360 + 360) % 360;
         const diffAngle = Math.abs(normalizedBodyHeading - qiblaAngle);
         const trueDiff = Math.min(diffAngle, 360 - diffAngle);
         return trueDiff < 5;
@@ -223,6 +229,7 @@ export default function QiblaScreen() {
                 {/* Header */}
                 <View className="flex-row items-center justify-between py-4">
                     <TouchableOpacity
+                        accessibilityLabel="Kıbleden geri dön"
                         onPress={() => navigation.goBack()}
                         className="w-10 h-10 items-center justify-center rounded-full bg-surface dark:bg-surface-dark"
                     >
@@ -230,6 +237,7 @@ export default function QiblaScreen() {
                     </TouchableOpacity>
                     <Text className="text-xl font-bold text-foreground dark:text-foreground-dark">Kıble Bulucu</Text>
                     <TouchableOpacity
+                        accessibilityLabel="Kıble konumunu yenile"
                         onPress={handleRefresh}
                         className="w-10 h-10 items-center justify-center"
                     >
@@ -242,9 +250,9 @@ export default function QiblaScreen() {
                         {/* Status Badge */}
                         <View className="items-center mt-4 mb-8">
                             <View className="flex-row items-center gap-2 px-3 py-1.5 rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark">
-                                <View className={`w-2 h-2 rounded-full ${accuracy === 'Yüksek' ? 'bg-green-500' : 'bg-yellow-500'}`} />
+                                <View className={`w-2 h-2 rounded-full ${accuracy === 3 ? 'bg-green-500' : 'bg-yellow-500'}`} />
                                 <Text className="text-[10px] uppercase font-bold tracking-widest text-foreground-muted dark:text-foreground-muted-dark">
-                                    {accuracy} Doğruluk
+                                    {accuracy === null ? "Kuzey yukarıda" : `${["Güvenilmez", "Düşük", "Orta", "Yüksek"][accuracy]} doğruluk`}
                                 </Text>
                             </View>
                         </View>

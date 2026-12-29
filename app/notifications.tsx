@@ -3,6 +3,7 @@ import { DEFAULT_COORDINATES } from "@/services/prayer-service";
 import { useNotificationSettings } from "@/hooks/use-notification-settings";
 import { useThemeColors } from "@/hooks/use-theme-color";
 import { requestNotifications, sendTestNotification, refreshReminders } from "@/services/notification-service";
+import { getExactAlarmPermissionsAsync, requestExactAlarmPermissionsAsync } from "expo-notifications";
 import { Link, router } from "expo-router";
 import { ArrowLeft, Bell, BellOff, ChevronDown, SlidersHorizontal, Volume2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -16,14 +17,37 @@ export default function NotificationsScreen() {
     const { settings, updateSetting, loading, saveSettings } = useNotificationSettings();
     const { latitude, longitude } = profile.coordinates ?? DEFAULT_COORDINATES;
     const [requested, setRequested] = useState(false);
+    const [canEnableExact, setCanEnableExact] = useState(false);
+    const checkExactPermission = async () => {
+        if (Platform.OS !== "android") return;
+        const permission = await getExactAlarmPermissionsAsync();
+        setCanEnableExact(!permission.granted && permission.canAskAgain);
+    };
+
     useEffect(() => {
         if (Platform.OS === "web" || loading || requested) return;
-        requestNotifications().then(granted => {
+        requestNotifications().then(async granted => {
             setRequested(true);
             if (!granted) setFeedback("Bildirim izni gerekli");
-            else void refreshReminders(latitude, longitude, settings);
+            else {
+                void refreshReminders(latitude, longitude, settings);
+                await checkExactPermission();
+            }
         }).catch(() => setFeedback("Bildirim izni alınamadı"));
     }, [latitude, longitude, loading, requested, settings]);
+
+    const enableExact = async () => {
+        try {
+            const permission = await requestExactAlarmPermissionsAsync();
+            if (permission.granted) {
+                setCanEnableExact(false);
+                setFeedback("Tam zamanında hatırlatma izni verildi");
+                await refreshReminders(latitude, longitude, settings);
+            }
+        } catch {
+            setFeedback("Alarm ayarları açılamadı");
+        }
+    };
 
     const soundPreference = settings.every(item => item.sound === settings[0].sound)
         ? settings[0].sound : undefined;
@@ -39,6 +63,7 @@ export default function NotificationsScreen() {
                 return;
             }
             await sendTestNotification();
+            await checkExactPermission();
             // Reapply the saved schedule when permission is first granted.
             await refreshReminders(latitude, longitude, settings);
             setFeedback("Test bildirimi gönderildi");
@@ -102,7 +127,16 @@ export default function NotificationsScreen() {
                         </View>
                     </View>
 
-                    <View className="h-4" />
+                    {canEnableExact && (
+                        <View className="mx-4 mb-5 gap-2">
+                            <Text className="text-sm text-foreground dark:text-foreground-dark">
+                                Alarm izni olmadan Android vakit bildirimlerini geciktirebilir.
+                            </Text>
+                            <TouchableOpacity accessibilityRole="button" onPress={enableExact} className="py-3">
+                                <Text className="font-bold text-accent dark:text-accent-dark">Tam zamanında hatırlat</Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
 
                     {/* Prayer Times List */}
                     <View className="px-4 mb-2">
@@ -119,7 +153,7 @@ export default function NotificationsScreen() {
                                             accessibilityLabel={prayer.label + " zamanlaması"}
                                             onPress={() => router.push({
                                                 pathname: "/notification-detail",
-                                                params: { id: prayer.id, label: prayer.label },
+                                                params: { id: prayer.id },
                                             })}
                                             className="flex-row items-center gap-1 bg-accent/10 dark:bg-accent-dark/10 px-2 py-0.5 rounded-md border border-accent/20 dark:border-accent-dark/20"
                                         >
@@ -137,7 +171,7 @@ export default function NotificationsScreen() {
                                 <View className="flex-row items-center gap-4">
                                     <Link href={{
                                         pathname: "/notification-detail",
-                                        params: { id: prayer.id, label: prayer.label }
+                                        params: { id: prayer.id }
                                     }} asChild>
                                         <TouchableOpacity accessibilityLabel={prayer.label + " ayarları"}>
                                             <SlidersHorizontal size={20} color={colors.textMuted} />

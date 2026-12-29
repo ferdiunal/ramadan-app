@@ -64,12 +64,39 @@ test("after Eid the upcoming imsakiye starts in January 2028", async ({ page }) 
     await expect(page.getByText("Mart 2027", { exact: true })).toBeVisible();
 });
 
-test("six daily prayer times match the selected calendar row", async ({ page }) => {
-    await page.goto("/home");
-    await expect(page.getByText("Namaz Vakitleri")).toBeVisible();
-    const times = await page.getByTestId("prayer-times").getByText(/^\d\d:\d\d$/).allTextContents();
-    expect(times).toHaveLength(6);
-    await page.getByText("Tümünü Gör").click();
-    const row = page.getByTestId("day-2-8");
-    for (const time of times) await expect(row).toContainText(time);
-});
+for (let day = 1; day <= 29; day++) {
+    const date = new Date(Date.UTC(2027, 1, 7 + day));
+    const isoDay = date.toISOString().slice(0, 10);
+    const rowId = `day-${date.getUTCMonth() + 1}-${date.getUTCDate()}`;
+    test(`${isoDay} • live imsak and iftar transitions and all six calendar times`, async ({ page }) => {
+        const at = (time: string) => new Date(`${isoDay}T${time}:00+03:00`);
+        await page.clock.setFixedTime(at("04:00"));
+        await page.goto("/home");
+        await expect(page.getByText(`${day} Ramazan 1448`, { exact: true })).toBeVisible();
+        const timer = page.getByTestId("ramadan-timer");
+        const timePattern = /^\d\d:\d\d$/;
+        const prayers = page.getByTestId("prayer-times").getByText(timePattern);
+        await expect(prayers).toHaveCount(6);
+        const times = await prayers.allTextContents();
+        expect(times).toEqual([...times].sort());
+
+        // Use the displayed times so an inconsistency with the live timer fails the test.
+        for (const [time, before, after] of [
+            [times[0], "İMSAKA", "İFTARA"],
+            [times[4], "İFTARA", day === 29 ? "RAMAZAN BAYRAMI" : "İMSAKA"],
+        ]) {
+            await page.clock.setFixedTime(new Date(at(time).getTime() - 1000));
+            await expect(timer).toContainText(before);
+            await expect(timer).toContainText("00:01");
+            await page.clock.setFixedTime(at(time));
+            await expect(timer).toContainText(after);
+        }
+
+        await page.getByText("Tümünü Gör").click();
+        const row = page.getByTestId(rowId);
+        await expect(row.getByText(timePattern)).toHaveText(times);
+        await page.getByText("Ramazan imsakiyesi").click();
+        await expect(page.getByText("Ramazan 1448", { exact: true })).toBeVisible();
+        await expect(row.getByText(timePattern)).toHaveText(times);
+    });
+}

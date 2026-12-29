@@ -1,4 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
+import { getCurrentLocation } from "@/services/location-service";
 import * as Location from 'expo-location';
 import { useState } from "react";
 import { Alert, Platform } from "react-native";
@@ -17,7 +18,7 @@ export function useLocation() {
                 return null;
             }
 
-            const location = await Location.getCurrentPositionAsync({});
+            const location = await getCurrentLocation();
             const { latitude, longitude } = location.coords;
 
             const coordinates = { latitude, longitude };

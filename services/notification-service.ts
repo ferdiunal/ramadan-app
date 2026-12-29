@@ -46,10 +46,25 @@ export function refreshReminders(latitude: number, longitude: number, settings: 
     // Serialize replacements when a user changes multiple switches quickly.
     pending = pending.then(async () => {
         const granted = (await Notifications.getPermissionsAsync()).granted;
-        const reminders = granted ? getPrayerReminders(new Date(), latitude, longitude, settings) : [];
-        await Notifications.cancelAllScheduledNotificationsAsync();
+        const exact = granted && Platform.OS === "android" &&
+            (await Notifications.getExactAlarmPermissionsAsync()).granted;
+        const reminders = granted ? getPrayerReminders(new Date(), latitude, longitude, settings, exact) : [];
+        const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+        const desired = new Set(reminders.map(item => item.identifier));
+        const existing = new Map<string, unknown>();
+        for (const { identifier, content } of scheduled) {
+            // The first version used Expo-generated UUIDs for prayer reminders.
+            const legacy = typeof content.data?.silent === "boolean" &&
+                settings.some(setting => setting.label === content.title);
+            if (desired.has(identifier)) {
+                existing.set(identifier, content.data?.revision);
+            } else if (identifier.startsWith("prayer-") || legacy) {
+                await Notifications.cancelScheduledNotificationAsync(identifier);
+            }
+        }
         const channels = new Set<string>();
-        for (const { setting, date } of reminders) {
+        for (const { setting, date, identifier, revision } of reminders) {
+            if (existing.get(identifier) === revision) continue;
             const { label, offset, sound, vibration } = setting;
             const silent = sound === "silent";
             const channelId = `prayer-${sound}-${vibration}`;
@@ -64,11 +79,12 @@ export function refreshReminders(latitude: number, longitude: number, settings: 
                 channels.add(channelId);
             }
             await Notifications.scheduleNotificationAsync({
+                identifier,
                 content: {
                     title: label,
                     body: offset ? `${label} vaktine ${offset} dakika kaldı` : `${label} vakti girdi`,
                     sound: !silent,
-                    data: { silent },
+                    data: { silent, revision },
                     vibrate: vibration ? [0, 250, 250, 250] : [],
                 },
                 trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId },

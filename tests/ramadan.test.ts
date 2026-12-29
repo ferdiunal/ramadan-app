@@ -5,6 +5,7 @@ import { getHijriDate, getIslamicSpecialDay, getRamadanRange, getRamadanStatus }
 import { generateCurrentRamadanImsakiye, generateImsakiye, getMonthlyImsakiye } from "../services/imsakiye-service";
 import { getPrayerTimesRaw } from "../services/prayer-service";
 import { getRamadanTimer } from "../services/ramadan-countdown";
+import { getPrayerReminders } from "../services/prayer-reminders";
 
 const istanbul = [41.0082, 28.9784] as const;
 
@@ -68,8 +69,7 @@ test("exact imsak, iftar, next-day imsak and last iftar boundaries", () => {
     }
 });
 
-test("prayer reminders skip disabled and past times, apply offsets and roll over", async () => {
-    const { getPrayerReminders } = await import("../services/prayer-reminders");
+test("prayer reminders skip disabled and past times, apply offsets and roll over", () => {
     const now = parseISO("2027-02-08T12:00");
     const reminders = getPrayerReminders(now, ...istanbul, [
         { id: "imsak", label: "İmsak", offset: 15, sound: "standard", enabled: true, vibration: true },
@@ -77,4 +77,23 @@ test("prayer reminders skip disabled and past times, apply offsets and roll over
     ]);
     assert.equal(reminders.length, 9);
     assert.equal(+reminders[0].date, +getPrayerTimesRaw(addDays(now, 1), ...istanbul).fajr - 15 * 60000);
+});
+
+test("reminder IDs survive edits, but revisions track location, delivery mode and preferences", () => {
+    const now = parseISO("2027-02-28T12:00");
+    const setting = { id: "aksam", label: "Akşam", offset: 0, sound: "standard", enabled: true, vibration: true } as const;
+    const initial = getPrayerReminders(now, ...istanbul, [setting]);
+    assert.equal(new Set(initial.map(item => item.identifier)).size, 10);
+    assert.equal(initial[1].identifier, "prayer-aksam-2027-03-01");
+    assert.deepEqual(getPrayerReminders(addDays(now, 1), ...istanbul, [setting])[0], initial[1]);
+    for (const updated of [
+        getPrayerReminders(now, 39.9334, 32.8597, [setting]),
+        getPrayerReminders(now, ...istanbul, [setting], true),
+        getPrayerReminders(now, ...istanbul, [{ ...setting, offset: 15 }]),
+        getPrayerReminders(now, ...istanbul, [{ ...setting, sound: "silent" }]),
+        getPrayerReminders(now, ...istanbul, [{ ...setting, vibration: false }]),
+    ]) {
+        assert.equal(updated[0].identifier, initial[0].identifier);
+        assert.notEqual(updated[0].revision, initial[0].revision);
+    }
 });
