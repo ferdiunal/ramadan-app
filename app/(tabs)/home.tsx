@@ -11,7 +11,7 @@ import Svg, { Circle, Defs, Stop, LinearGradient as SvgLinearGradient } from "re
 
 import { useThemeColors } from "@/hooks/use-theme-color";
 
-import { useAuth } from "@/context/AuthContext";
+import { useProfile } from "@/context/ProfileContext";
 import { SharedHeader } from "@/components/shared-header";
 
 import { PrayerCard } from "@/components/PrayerCard";
@@ -21,13 +21,12 @@ import { usePrayerTimes } from "@/hooks/use-prayer-times";
 
 export default function DashboardScreen() {
   const colors = useThemeColors();
-  const { user, profile } = useAuth();
+  const { profile } = useProfile();
   const { prayerTimes, nextPrayer, rawTimes, hijriDate, timer, tomorrowPrayerTimes, specialDay } =
     usePrayerTimes(profile?.coordinates?.latitude, profile?.coordinates?.longitude);
   const [timerHours, timerMinutes] = timer.time?.split(":") ?? [];
   const timerSubtitle = timer.time ? "SAAT KALDI" : timer.days != null ? "GÜN KALDI" : "MÜBAREK OLSUN";
 
-  // Zikir State & Logic (Persistence + Logging)
   const {
     count: zikirCount,
     step: zikirStep,
@@ -35,7 +34,7 @@ export default function DashboardScreen() {
     loading: dhikrLoading,
     increment,
     goal: ZIKIR_GOAL
-  } = useDhikr(user?.uid);
+  } = useDhikr();
 
   const handleZikirPress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -312,5 +311,4 @@ export default function DashboardScreen() {
     </View>
   );
 }
-
 

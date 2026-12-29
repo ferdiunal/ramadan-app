@@ -5,7 +5,7 @@ import { useDhikrStore, ZIKIR_GOAL, ZIKIR_STEPS } from "../store/dhikr-store";
  * Zikir sayacı ve persistence yönetimi için hook.
  * Artık Zustand ve SQLite kullanıyor.
  */
-export function useDhikr(userId?: string) {
+export function useDhikr() {
     const {
         count,
         step,
@@ -16,15 +16,15 @@ export function useDhikr(userId?: string) {
     } = useDhikrStore();
 
     useEffect(() => {
-        loadState(userId);
-    }, [userId, loadState]);
+        loadState();
+    }, [loadState]);
 
     return {
         count,
         step,
         currentZikir: ZIKIR_STEPS[step],
-        increment: () => increment(userId),
-        reset: () => reset(userId),
+        increment,
+        reset,
         loading,
         totalSteps: ZIKIR_STEPS.length,
         goal: ZIKIR_GOAL

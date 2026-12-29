@@ -1,11 +1,9 @@
 import { saveDietaryPreferences } from "@/services/dietary";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ONBOARDING_KEY, useAuth } from "@/context/AuthContext";
-import { db } from "@/firebaseConfig";
-import { useNutritionConfig } from "@/hooks/use-nutrition-config";
+import { ONBOARDING_KEY } from "@/context/ProfileContext";
+import { ALLERGIES, DIET_STYLES } from "@/contents/nutrition";
 import { useThemeColors } from "@/hooks/use-theme-color";
 import { router } from "expo-router";
-import { doc, setDoc } from "firebase/firestore";
 import { ArrowLeft, Check, CheckCircle2, X } from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
@@ -13,10 +11,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function OnboardingPreferences() {
     const colors = useThemeColors();
-    const { dietStyles: DIET_STYLES, allergies: ALLERGIES } = useNutritionConfig();
     const [selectedDiet, setSelectedDiet] = useState<string>('all');
     const [selectedAllergies, setSelectedAllergies] = useState<string[]>([]);
-    const { user } = useAuth();
 
     const toggleAllergy = (id: string) => {
         setSelectedAllergies(prev =>
@@ -25,13 +21,7 @@ export default function OnboardingPreferences() {
     };
 
     const handleSave = async () => {
-        await saveDietaryPreferences(user?.uid, selectedDiet, selectedAllergies);
-        if (user) {
-            void setDoc(doc(db, "users", user.uid), {
-                onboardingCompleted: true, updatedAt: new Date()
-            }, { merge: true }).catch(console.warn);
-        }
-        // Navigate to the main tabs after onboarding
+        await saveDietaryPreferences(selectedDiet, selectedAllergies);
         await AsyncStorage.setItem(ONBOARDING_KEY, "1").catch(console.warn);
         router.replace('/(tabs)/home');
     };

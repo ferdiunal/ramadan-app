@@ -18,40 +18,44 @@ interface DhikrState {
     count: number;
     step: number;
     loading: boolean;
-    owner?: string;
+    initialized: boolean;
 
     // Actions
-    loadState: (userId?: string) => Promise<void>;
-    increment: (userId?: string) => void;
-    reset: (userId?: string) => void;
+    loadState: () => Promise<void>;
+    increment: () => void;
+    reset: () => void;
 }
 
 let pendingSave = Promise.resolve();
+
+export function flushDhikr() {
+    return pendingSave;
+}
 
 export const useDhikrStore = create<DhikrState>((set, get) => ({
     count: 0,
     step: 0,
     loading: true,
+    initialized: false,
 
-
-    loadState: async (userId: string = 'guest') => {
-        if (get().owner === userId) return;
-        set({ loading: true, owner: userId, count: 0, step: 0 });
+    loadState: async () => {
+        if (get().initialized) return;
+        set({ loading: true, initialized: true });
         try {
             await dbService.init();
             await pendingSave;
-            const state = await dbService.getDhikrState(userId);
-            if (state && get().owner === userId) {
+            const state = await dbService.getDhikrState();
+            if (state && get().initialized) {
                 set({ count: state.count, step: state.step });
             }
         } catch (error) {
             console.error('Failed to load dhikr state:', error);
         } finally {
-            if (get().owner === userId) set({ loading: false });
+            set({ loading: false });
         }
     },
 
-    increment: (userId: string = 'guest') => {
+    increment: () => {
         const { count, step } = get();
         let newCount = count;
         let newStep = step;
@@ -66,12 +70,12 @@ export const useDhikrStore = create<DhikrState>((set, get) => ({
         set({ count: newCount, step: newStep });
 
         pendingSave = pendingSave.then(() =>
-            dbService.saveDhikrState(userId, newCount, newStep)
+            dbService.saveDhikrState('guest', newCount, newStep)
         ).catch(console.error);
     },
 
-    reset: (userId: string = 'guest') => {
+    reset: () => {
         set({ count: 0, step: 0 });
-        pendingSave = pendingSave.then(() => dbService.saveDhikrState(userId, 0, 0)).catch(console.error);
+        pendingSave = pendingSave.then(() => dbService.saveDhikrState('guest', 0, 0)).catch(console.error);
     }
 }));

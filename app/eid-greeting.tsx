@@ -1,5 +1,5 @@
 import { getHijriDate, getRamadanRange } from "@/services/hijri-service";
-import { useAuth } from "@/context/AuthContext";
+import { useProfile } from "@/context/ProfileContext";
 import { useToday } from "@/hooks/use-clock";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
@@ -8,7 +8,7 @@ import { ImageBackground, Linking, ScrollView, Text, TouchableOpacity, View } fr
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function EidGreetingScreen() {
-    const { profile } = useAuth();
+    const { profile } = useProfile();
     const date = new Date(useToday());
     const hijri = getHijriDate(date);
     const eidYear = hijri.month === 10 && hijri.day <= 3

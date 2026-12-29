@@ -1,5 +1,4 @@
 import { saveDietaryPreferences } from "@/services/dietary";
-import { useAuth } from "@/context/AuthContext";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Check } from "lucide-react-native";
@@ -17,9 +16,8 @@ const DIET_OPTIONS = [
 export default function ModalScreen() {
   const [selectedDiet, setSelectedDiet] = useState("all");
 
-  const { user } = useAuth();
   const handleSave = async () => {
-    await saveDietaryPreferences(user?.uid, selectedDiet, []);
+    await saveDietaryPreferences(selectedDiet, []);
     router.replace("/(tabs)/home");
   };
 

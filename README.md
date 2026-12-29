@@ -16,7 +16,7 @@ Bu proje, [`create-expo-app`](https://www.npmjs.com/package/create-expo-app) ile
 - **Namaz Vakitleri**: `adhan` kütüphanesi ile hassas namaz vakti hesaplamaları.
 - **Konum Bazlı Hizmetler**: Bulunduğunuz konuma göre özelleştirilmiş veriler.
 - **Bildirimler**: İftar ve sahur vakti hatırlatmaları.
-- **Veri Depolama**: `expo-sqlite` ve `firebase` ile güvenli veri yönetimi.
+- **Veri Depolama** — Profil, konum, tercihler, favoriler, zikir sayacı ve manevi rehber kayıtları cihazda saklanır. Profil ekranından bu kayıtları silebilirsiniz.
 - **Modern Arayüz**: `nativewind` (Tailwind CSS) ile şık ve kullanıcı dostu tasarım.
 - **Harita Entegrasyonu**: Cami ve kıble bulma özellikleri için harita desteği.
 - **Durum Yönetimi**: `zustand` ile performanslı state yönetimi.
@@ -26,7 +26,7 @@ Bu proje, [`create-expo-app`](https://www.npmjs.com/package/create-expo-app) ile
 - **Core**: React Native, Expo, TypeScript
 - **Styling**: NativeWind (Tailwind CSS)
 - **State Management**: Zustand
-- **Backend/Service**: Firebase, SQLite
+- **Yerel depolama** — SQLite ve AsyncStorage
 - **Navigation**: Expo Router (Dosya tabanlı yönlendirme)
 
 ## 🏁 Başlangıç
@@ -66,7 +66,7 @@ npm test
 npm run test:e2e
 ```
 
-E2E komutu web çıktısını oluşturur ve Playwright senaryolarını Chromium'da çalıştırır. Senaryolar İstanbul saat dilimini ve kontrollü tarihleri kullanır. Firebase ve harici içerik istekleri, teste göre engellenir veya örnek yanıtlarla karşılanır.
+E2E komutu web çıktısını oluşturur ve Playwright senaryolarını Chromium'da çalıştırır. Senaryolar İstanbul saat dilimini ve kontrollü tarihleri kullanır. Testler harici içerik isteklerini engeller ve Firebase'e istek gönderilirse hata verir.
 
 ## ♻️ Projeyi Sıfırlama
 

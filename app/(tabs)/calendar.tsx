@@ -12,7 +12,7 @@ import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { SharedHeader } from "@/components/shared-header";
-import { useAuth } from "@/context/AuthContext";
+import { useProfile } from "@/context/ProfileContext";
 import { generateCurrentRamadanImsakiye, getMonthlyImsakiye } from "@/services/imsakiye-service";
 import { DEFAULT_COORDINATES } from "@/services/prayer-service";
 import { useThemeColors } from "@/hooks/use-theme-color";
@@ -21,7 +21,7 @@ import { type ImsakiyeDay } from "@/services/imsakiye-service";
 export default function CalendarScreen() {
     const flatListRef = useRef<FlatList>(null);
     const colors = useThemeColors();
-    const { profile } = useAuth();
+    const { profile } = useProfile();
     const today = useToday();
     const [selectedMonth, setSelectedMonth] = useState<Date | null>(null);
     const [ramadanOnly, setRamadanOnly] = useState(false);

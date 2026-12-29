@@ -1,27 +1,17 @@
-import { db } from "@/firebaseConfig";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { doc, getDoc, setDoc } from "firebase/firestore";
 
 interface Preferences {
     diet: string;
     allergies: string[];
 }
 
-const key = (uid?: string) => `@dietary/${uid ?? "guest"}`;
+export const DIETARY_KEY = "@dietary/guest";
 
-export async function loadDietaryPreferences(uid?: string): Promise<Preferences | undefined> {
-    const local = await AsyncStorage.getItem(key(uid));
+export async function loadDietaryPreferences(): Promise<Preferences | undefined> {
+    const local = await AsyncStorage.getItem(DIETARY_KEY);
     if (local) return JSON.parse(local);
-    if (!uid) return;
-    const snapshot = await getDoc(doc(db, "users", uid, "preferences", "dietary"));
-    return snapshot.data() as Preferences | undefined;
 }
 
-export async function saveDietaryPreferences(uid: string | undefined, diet: string, allergies: string[]) {
-    await AsyncStorage.setItem(key(uid), JSON.stringify({ diet, allergies }));
-    if (uid) {
-        void setDoc(doc(db, "users", uid, "preferences", "dietary"), {
-            diet, allergies, updatedAt: new Date()
-        }, { merge: true }).catch(console.warn);
-    }
+export async function saveDietaryPreferences(diet: string, allergies: string[]) {
+    await AsyncStorage.setItem(DIETARY_KEY, JSON.stringify({ diet, allergies }));
 }

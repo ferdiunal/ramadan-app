@@ -9,9 +9,10 @@ import "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../global.css";
 
-import { AuthProvider } from "@/context/AuthContext";
+import { ProfileProvider } from "@/context/ProfileContext";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { migrationService } from "../services/migration.service";
+import { migrateLocalProfile } from "../services/local-profile-migration";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -35,6 +36,7 @@ export default function RootLayout() {
     const initApp = async () => {
       try {
         await migrationService.migrateIfNeeded();
+        await migrateLocalProfile();
       } catch (e) {
         console.error(e);
       } finally {
@@ -57,7 +59,7 @@ export default function RootLayout() {
     <View className={`flex-1 ${isDark ? "dark" : ""}`}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
-          <AuthProvider>
+          <ProfileProvider>
             <PrayerReminders />
             <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
               <Stack screenOptions={{ headerShown: false }}>
@@ -74,7 +76,7 @@ export default function RootLayout() {
               </Stack>
               <StatusBar style={isDark ? "light" : "dark"} />
             </ThemeProvider>
-          </AuthProvider>
+          </ProfileProvider>
         </SafeAreaProvider>
       </GestureHandlerRootView>
     </View>
