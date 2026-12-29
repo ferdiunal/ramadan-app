@@ -33,8 +33,8 @@ export async function sendTestNotification() {
         new Notification(title, { body });
     } else {
         await Notifications.scheduleNotificationAsync({
-            content: { title, body, sound: "default" },
-            trigger: null,
+            content: { title, body, sound: true },
+            trigger: Platform.OS === "android" ? { channelId: "default" } : null,
         });
     }
 }
@@ -57,7 +57,8 @@ export function refreshReminders(latitude: number, longitude: number, settings: 
                 await Notifications.setNotificationChannelAsync(channelId, {
                     name: `Vakit • ${silent ? "Sessiz" : "Sesli"} • ${vibration ? "Titreşimli" : "Titreşimsiz"}`,
                     importance: Notifications.AndroidImportance.HIGH,
-                    sound: silent ? null : "default",
+                    // Expo treats every channel sound string as a bundled filename.
+                    ...(silent ? { sound: null } : {}),
                     enableVibrate: vibration,
                 });
                 channels.add(channelId);
@@ -66,7 +67,7 @@ export function refreshReminders(latitude: number, longitude: number, settings: 
                 content: {
                     title: label,
                     body: offset ? `${label} vaktine ${offset} dakika kaldı` : `${label} vakti girdi`,
-                    sound: silent ? false : "default",
+                    sound: !silent,
                     data: { silent },
                     vibrate: vibration ? [0, 250, 250, 250] : [],
                 },
