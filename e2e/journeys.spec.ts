@@ -142,36 +142,37 @@ test("explore prayer guide and switch categories", async ({ page }) => {
     await expect(page.getByText(/Cuma Namazı/).first()).toBeVisible();
 });
 
-test("surah search, no results, uncached offline detail, back", async ({ page }) => {
+test("surah search, no results, first read with external services blocked, back", async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", request => {
+        if (request.url().includes("acikkuran.com")) requests.push(request.url());
+    });
     await page.goto("/home");
     await page.getByLabel("Keşfet").click();
-    await page.getByText("Dualar", { exact: true }).click();
+    await page.getByText("Kur’an-ı Kerim", { exact: true }).click();
     const search = page.getByPlaceholder("Sure ara...");
     await search.fill("xyz");
     await expect(page.getByText("Sonuç bulunamadı.")).toBeVisible();
-    await search.fill("Fatiha");
+    await search.fill("الفاتحة");
     await page.getByText(/Fatiha/).first().click();
-    await expect(page.getByText(/internet bağlantınızı/)).toBeVisible();
-    await page.getByText("Geri Dön").click();
+    await expect(page.getByText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")).toBeVisible();
+    await expect(page.getByText("bismi-llâhi-rraḥmâni-rraḥîm.")).toBeVisible();
+    await expect(page.getByText("Rahmân ve Rahîm olan Allah'ın ismiyle.")).toBeVisible();
+    await page.getByLabel("Geri dön", { exact: true }).click();
     await expect(search).toBeVisible();
+    expect(requests).toEqual([]);
 });
 
-test("surah loads, is cached, added and removed from favorites", async ({ page }) => {
-    await page.route("https://api.acikkuran.com/surah/1**", route => route.fulfill({
-        json: { data: { verse_count: 7, verses: [
-            { id: 1, verse_number: 1, translation: { text: "Örnek meâl" } },
-        ] } },
-    }));
+test("surah favorites survive reload and can be removed", async ({ page }) => {
     await page.goto("/dualar");
     await page.getByText(/Fatiha/).first().click();
-    await expect(page.getByText("Örnek meâl")).toBeVisible();
+    await expect(page.getByText("Hamd o âlemlerin Rabbi,")).toBeVisible();
     await page.getByLabel("Favorilere ekle").click();
     await expect(page.getByLabel("Favorilerden çıkar")).toBeVisible();
-    await page.unroute("https://api.acikkuran.com/surah/1**");
     await page.goto("/dualar");
     await page.getByText("Favoriler", { exact: true }).click();
     await page.getByText(/Fatiha/).first().click();
-    await expect(page.getByText("Örnek meâl")).toBeVisible();
+    await expect(page.getByText("Hamd o âlemlerin Rabbi,")).toBeVisible();
     await page.getByLabel("Favorilerden çıkar").click();
     await page.goBack();
     await page.getByText("Favoriler", { exact: true }).first().click();
@@ -216,9 +217,15 @@ for (const action of ["Oturumu Kapat", "Hesabı Kalıcı Olarak Sil"]) {
 }
 
 test("spiritual guide and daily content", async ({ page }) => {
-    await page.goto("/ai-guide");
+    await page.goto("/dualar");
+    await page.getByText("Günün Ayeti", { exact: true }).click();
     await expect(page.getByText("AI Manevi Rehber")).toBeVisible();
     await expect(page.getByText("İnşirah Suresi, 5")).toBeVisible();
+    await expect(page.getByText("Demek ki, zorlukla beraber bir kolaylık vardır.")).toBeVisible();
+    await page.clock.setFixedTime(new Date("2027-02-09T00:01:00+03:00"));
+    await page.reload();
+    await expect(page.getByText("Bakara Suresi, 152")).toBeVisible();
+    await expect(page.getByText(/O halde beni anın/)).toBeVisible();
 });
 
 test("legacy preferences modal returns to dashboard", async ({ page }) => {
@@ -251,27 +258,65 @@ test("profile language picker and theme change", async ({ page }) => {
     await expect(page.getByText("Koyu Tema Aktif")).toBeVisible();
 });
 
-test("switch surah author and restore cached translation offline", async ({ page }) => {
-    await page.route("https://api.acikkuran.com/surah/1**", route => {
-        const author = new URL(route.request().url()).searchParams.get("author");
-        return route.fulfill({
-            json: { data: { verse_count: 7, verses: [
-                { id: 1, verse_number: 1, translation: { text: "Meâl " + author } },
-            ] } },
-        });
-    });
+test("switch bundled surah translations with the browser offline", async ({ page, context }) => {
     await page.goto("/dualar");
     await page.getByText(/Fatiha/).first().click();
-    await expect(page.getByText("Meâl 14")).toBeVisible();
+    await expect(page.getByText("Hamd o âlemlerin Rabbi,")).toBeVisible();
+    await context.setOffline(true);
     const authors = page.getByRole("dialog");
     await page.getByLabel("Meâl seç").click();
-    await authors.getByText("Ahmed Hulusi", { exact: true }).click();
-    await expect(page.getByText("Meâl 3")).toBeVisible();
+    await authors.getByText("Süleyman Ateş", { exact: true }).click();
+    await expect(page.getByText("Alemlerin Rabbi (sahibi, yetiştiricisi) Allah'a hamdolsun.")).toBeVisible();
     await expect(authors).toHaveCount(0);
-    await page.unroute("https://api.acikkuran.com/surah/1**");
     await page.getByLabel("Meâl seç").click();
     await authors.getByText("Elmalılı Hamdi Yazır", { exact: true }).click();
-    await expect(page.getByText("Meâl 14")).toBeVisible();
+    await expect(page.getByText("Hamd o âlemlerin Rabbi,")).toBeVisible();
+    await expect(authors).toHaveCount(0);
+});
+
+test("surah picker preserves complete legacy translations and ignores broken caches", async ({ page }) => {
+    await page.addInitScript(() => {
+        const verses = Array.from({ length: 7 }, (_, index) => ({
+            verse_number: index + 1,
+            translation: { text: "Kayıtlı meâl " + (index + 1) },
+        }));
+        localStorage.setItem("@surah_1_author_3", JSON.stringify({ data: { id: 1, verses } }));
+        localStorage.setItem("@surah_1_author_6", "{");
+        localStorage.setItem("@surah_1_author_8", JSON.stringify({ data: { verses: verses.slice(1) } }));
+        localStorage.setItem("@surah_1_author_11", JSON.stringify({ data: { id: 2, verses } }));
+    });
+    await page.goto("/dualar");
+    await page.getByText("Fatiha", { exact: true }).click();
+    await page.getByLabel("Meâl seç").click();
+    const authors = page.getByRole("dialog");
+    await expect(authors.getByText(/Ali Bulaç|Bayraktar Bayraklı|Diyanet İşleri/)).toHaveCount(0);
+    await authors.getByText("Ahmed Hulusi", { exact: true }).click();
+    await expect(page.getByText("Kayıtlı meâl 7")).toBeVisible();
+});
+
+test("surah links work after reload and use the bundled title", async ({ page }) => {
+    await page.goto("/sure/112?name=Bakara");
+    await expect(page.getByText("İhlas", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/4 Ayet/)).toBeVisible();
+    await expect(page.getByText("De ki; O Allah bir tektir.")).toBeVisible();
+    await page.getByLabel("Geri dön", { exact: true }).click();
+    await expect(page.getByPlaceholder("Sure ara...")).toBeVisible();
+});
+
+test("surah search reads Bakara and Nas in sequence", async ({ page }) => {
+    await page.goto("/dualar");
+    const search = page.getByPlaceholder("Sure ara...");
+    await search.fill("Bakara");
+    await page.getByText("Bakara", { exact: true }).click();
+    await expect(page.getByText(/286 Ayet/)).toBeVisible();
+    await expect(page.getByText("elif-lâm-mîm.")).toBeVisible();
+    await page.getByLabel("Geri dön", { exact: true }).click();
+    await search.fill("Nâs");
+    await page.getByText("Nas", { exact: true }).click();
+    await expect(page.getByLabel("6. ayet", { exact: true })).toBeVisible();
+    await expect(page.getByText("Gerek cinlerden, gerek insanlardan.")).toBeVisible();
+    await expect(page.getByText("mine-lcinneti vennâs.")).toBeVisible();
 });
 
 test("invalid special message link offers recovery", async ({ page }) => {

@@ -96,7 +96,7 @@ export default function EidGreetingScreen() {
                     <View className="px-4 flex-row gap-4 mt-4">
                         <TouchableOpacity onPress={() => router.push("/dualar")} className="flex-1 bg-[#393528] h-14 rounded-full flex-row items-center justify-center border border-white/5 active:bg-[#4a4534]">
                             <BookOpen size={20} color="white" className="mr-2" />
-                            <Text className="text-white font-bold text-base ml-2">Dualar</Text>
+                            <Text className="text-white font-bold text-base ml-2">Kur’an-ı Kerim</Text>
                         </TouchableOpacity>
 
                         <Link href="/eid-card-maker" asChild>
