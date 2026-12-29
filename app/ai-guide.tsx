@@ -3,25 +3,24 @@ import { db } from "@/firebaseConfig";
 import { router } from "expo-router";
 import { addDoc, collection } from "firebase/firestore";
 import { ArrowLeft, BookOpen, Heart, Share2, Sparkles, Star } from "lucide-react-native";
-import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useToday } from "@/hooks/use-clock";
+import { getDailyVerse } from "@/services/daily-verse";
 import { useThemeColors } from "@/hooks/use-theme-color";
 
 export default function AIGuideScreen() {
     const colors = useThemeColors();
     const { user } = useAuth();
+    const verse = getDailyVerse(useToday());
 
     const handleSave = async () => {
         if (!user) return;
         try {
             await addDoc(collection(db, "users", user.uid, "saved_guides"), {
                 date: new Date(),
-                verse: {
-                    text: "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
-                    translation: "Şüphesiz güçlükle beraber bir kolaylık vardır.",
-                    source: "İnşirah Suresi, 5"
-                },
+                verse,
                 advice: "Bugün biraz yorgun hissediyor olabilirsin. Unutma ki sabır, sadece beklemek değil, beklerken kalbini ferah tutmaktır. Kendine ve Rabbine zaman ayır.",
                 esma: {
                     name: "El-Latîf",
@@ -74,17 +73,24 @@ export default function AIGuideScreen() {
                         </View>
 
                         <Text className="text-2xl text-foreground dark:text-foreground-dark text-right font-serif leading-loose mb-4" style={{ fontFamily: 'System' }}>
-                            فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا
+                            {verse.text}
                         </Text>
 
                         <Text className="text-foreground-subtle dark:text-foreground-subtle-dark text-base italic leading-relaxed mb-4">
-                            &quot;Şüphesiz güçlükle beraber bir kolaylık vardır.&quot;
+                            {verse.translation}
                         </Text>
 
                         <View className="flex-row items-center gap-2">
                             <View className="h-px w-8 bg-accent/50 dark:bg-accent-dark/50" />
-                            <Text className="text-accent dark:text-accent-dark text-xs font-bold">İnşirah Suresi, 5</Text>
+                            <Text className="text-accent dark:text-accent-dark text-xs font-bold">{verse.source}</Text>
                         </View>
+                        <Text
+                            accessibilityRole="link"
+                            onPress={() => Linking.openURL("https://tanzil.net/")}
+                            className="mt-3 text-xs text-foreground-muted dark:text-foreground-muted-dark underline"
+                        >
+                            Elmalılı Hamdi Yazır · Tanzil Project
+                        </Text>
                     </View>
 
                     {/* 2. Manevi Tavsiye */}

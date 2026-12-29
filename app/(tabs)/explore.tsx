@@ -111,7 +111,7 @@ export default function ExploreScreen() {
             <View className="flex-row flex-wrap justify-between gap-y-4">
               <CategoryCard
                 icon="menu-book"
-                title="Dualar"
+                title="Kur’an-ı Kerim"
                 color="bg-indigo-500/10"
                 iconColor="#a5b4fc"
                 onPress={() => handleCategoryPress('Dualar')}
