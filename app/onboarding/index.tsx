@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ONBOARDING_KEY } from "@/context/AuthContext";
+import { ONBOARDING_KEY } from "@/context/ProfileContext";
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';

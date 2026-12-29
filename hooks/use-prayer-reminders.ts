@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
-import { useAuth } from "@/context/AuthContext";
+import { useProfile } from "@/context/ProfileContext";
 import { refreshReminders } from "@/services/notification-service";
 import { DEFAULT_COORDINATES } from "@/services/prayer-service";
 import { useNotificationSettings } from "./use-notification-settings";
 import { useToday } from "./use-clock";
 
 export function usePrayerReminders() {
-    const { profile } = useAuth();
+    const { profile } = useProfile();
     const { latitude, longitude } = profile.coordinates ?? DEFAULT_COORDINATES;
     const { settings, loading } = useNotificationSettings();
     const today = useToday();

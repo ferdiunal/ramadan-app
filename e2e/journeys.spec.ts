@@ -1,9 +1,7 @@
 import { test, expect } from "./fixtures";
 
 test("offline launch, skip, and return with local completion", async ({ page }) => {
-    const login = page.waitForRequest(/identitytoolkit.*signUp/);
     await page.goto("/");
-    await login;
     await page.getByText("Atla").click();
     await expect(page.getByText("Namaz Vakitleri")).toBeVisible();
     await page.goto("/");
@@ -204,17 +202,35 @@ test("Eid banner opens 1448 greeting and personalized card preview", async ({ pa
     await expect(page.getByText('"İyi bayramlar Ferdi"', { exact: true })).toBeVisible();
 });
 
-for (const action of ["Oturumu Kapat", "Hesabı Kalıcı Olarak Sil"]) {
-    test(`guest • cancel then confirm ${action}`, async ({ page }) => {
-        await page.goto("/profile");
-        page.once("dialog", dialog => dialog.dismiss());
-        await page.getByText(action).click();
-        await expect(page.getByText(action)).toBeVisible();
-        page.once("dialog", dialog => dialog.accept());
-        await page.getByText(action).click();
-        await expect(page.getByText("Atla")).toBeVisible();
+test("local profile • cancel then confirm clearing only app data", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("Atla").click();
+    await page.getByLabel("Zikir sayısını artır").click();
+    await page.goto("/ai-guide");
+    await page.getByText("Kaydet", { exact: true }).click();
+    await expect(page.getByText("Kaydedildi")).toBeVisible();
+    await page.evaluate(() => {
+        localStorage.setItem("@dietary/guest", JSON.stringify({ diet: "all", allergies: [] }));
+        localStorage.setItem("@prayer_location", JSON.stringify({ location: "Ankara" }));
+        localStorage.setItem("@ramazan/favorites", JSON.stringify([{ id: 1, addedAt: 1 }]));
+        localStorage.setItem("unrelated", "keep");
     });
-}
+    await page.goto("/profile");
+    await expect(page.getByText("Ankara")).toBeVisible();
+    await expect(page.getByText(/Hesabı Bağla|Oturumu Kapat/)).toHaveCount(0);
+    const clear = page.getByText("Cihazdaki Verileri Sil");
+    page.once("dialog", dialog => dialog.dismiss());
+    await clear.click();
+    await expect(page.getByText("Ankara")).toBeVisible();
+    page.once("dialog", dialog => dialog.accept());
+    await clear.click();
+    await expect(page.getByText("Atla")).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByText("Atla")).toBeVisible();
+    const keys = await page.evaluate(() => Object.keys(localStorage));
+    expect(keys).toContain("unrelated");
+    expect(keys.filter(key => /^(@dietary\/|@prayer_location|@ramazan\/|dhikr_state_|@onboarding_complete)/.test(key))).toEqual([]);
+});
 
 test("spiritual guide and daily content", async ({ page }) => {
     await page.goto("/dualar");
@@ -222,10 +238,18 @@ test("spiritual guide and daily content", async ({ page }) => {
     await expect(page.getByText("AI Manevi Rehber")).toBeVisible();
     await expect(page.getByText("İnşirah Suresi, 5")).toBeVisible();
     await expect(page.getByText("Demek ki, zorlukla beraber bir kolaylık vardır.")).toBeVisible();
+    await page.getByText("Kaydet", { exact: true }).click();
+    await expect(page.getByText("Kaydedildi")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("Kaydedildi")).toBeVisible();
     await page.clock.setFixedTime(new Date("2027-02-09T00:01:00+03:00"));
     await page.reload();
     await expect(page.getByText("Bakara Suresi, 152")).toBeVisible();
     await expect(page.getByText(/O halde beni anın/)).toBeVisible();
+    await page.getByText("08.02.2027").click();
+    await expect(page.getByText("İnşirah Suresi, 5")).toBeVisible();
+    await page.getByText("Bugün", { exact: true }).click();
+    await expect(page.getByText("Bakara Suresi, 152")).toBeVisible();
 });
 
 test("legacy preferences modal returns to dashboard", async ({ page }) => {
@@ -235,18 +259,58 @@ test("legacy preferences modal returns to dashboard", async ({ page }) => {
     await expect(page.getByTestId("ramadan-timer")).toBeVisible();
 });
 
-test("anonymous sign-in with isolated Firebase responses", async ({ page }) => {
-    const id = "test-anonymous-user";
-    await page.route(/identitytoolkit.*signUp/, route => route.fulfill({
-        json: { localId: id, idToken: "fixture", refreshToken: "fixture", expiresIn: "3600" },
-    }));
-    await page.route(/identitytoolkit.*lookup/, route => route.fulfill({
-        json: { users: [{ localId: id, providerUserInfo: [], createdAt: "1802016000000" }] },
-    }));
+for (const storage of ["localStorage", "IndexedDB"]) {
+    test(`upgrade • restore active local records once from ${storage}`, async ({ page }) => {
+        // Seed storage on the app origin before its first migration runs.
+        await page.route("**/seed-profile", route => route.fulfill({ contentType: "text/html", body: "<!doctype html>" }));
+        await page.goto("/seed-profile");
+        await page.evaluate(async storage => {
+            const key = "firebase:authUser:fixture:[DEFAULT]";
+            const value = { uid: "active", isAnonymous: true };
+            localStorage.setItem("@onboarding_complete", "1");
+            localStorage.setItem("@migration_v1_complete", "true");
+            localStorage.setItem("@dietary/active", JSON.stringify({ diet: "vegan", allergies: ["egg"] }));
+            localStorage.setItem("@dietary/other", JSON.stringify({ diet: "all", allergies: [] }));
+            localStorage.setItem("dhikr_state_active", JSON.stringify({ step: 1, count: 7, lastUpdated: 10 }));
+            if (storage === "localStorage") {
+                localStorage.setItem(key, JSON.stringify(value));
+                return;
+            }
+            await new Promise<void>((resolve, reject) => {
+                const request = indexedDB.open("firebaseLocalStorageDb", 1);
+                request.onupgradeneeded = () => request.result.createObjectStore("firebaseLocalStorage", { keyPath: "fbase_key" });
+                request.onsuccess = () => {
+                    const db = request.result;
+                    const tx = db.transaction("firebaseLocalStorage", "readwrite");
+                    tx.objectStore("firebaseLocalStorage").put({ fbase_key: key, value });
+                    tx.oncomplete = () => { db.close(); resolve(); };
+                    tx.onerror = () => reject(tx.error);
+                };
+                request.onerror = () => reject(request.error);
+            });
+        }, storage);
+        await page.goto("/");
+        await expect(page.getByText("7/33")).toBeVisible();
+        await page.getByLabel("Zikir sayısını artır").click();
+        await page.reload();
+        await expect(page.getByText("8/33")).toBeVisible();
+        await page.goto("/nutrition-preferences");
+        const selected = page.locator('[aria-selected="true"]');
+        await expect(selected.filter({ hasText: "Vegan" })).toBeVisible();
+        await expect(selected.filter({ hasText: "Yumurta" })).toBeVisible();
+    });
+}
+
+test("profile photo stays on this device after reload", async ({ page }) => {
     await page.goto("/profile");
-    await expect(page.getByText("Hesabınızı Kaybetmeyin")).toBeVisible();
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByLabel("Profil fotoğrafını değiştir").click();
+    await (await chooser).setFiles("assets/images/favicon.png");
+    const photo = page.getByLabel("Profil fotoğrafı", { exact: true });
+    await expect(photo).toBeVisible();
     await page.reload();
-    await expect(page.getByText("Hesabı Bağla")).toBeVisible();
+    await expect(photo).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("@ramazan/avatar")?.startsWith("data:image/png;base64,"))).toBe(true);
 });
 
 test("profile language picker and theme change", async ({ page }) => {

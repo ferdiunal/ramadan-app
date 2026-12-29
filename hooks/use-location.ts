@@ -1,11 +1,11 @@
-import { useAuth } from "@/context/AuthContext";
+import { useProfile } from "@/context/ProfileContext";
 import { getCurrentLocation } from "@/services/location-service";
 import * as Location from 'expo-location';
 import { useState } from "react";
 import { Alert, Platform } from "react-native";
 
 export function useLocation() {
-    const { profile, updateLocation } = useAuth();
+    const { profile, updateLocation } = useProfile();
     const [loading, setLoading] = useState(false);
 
     const requestLocation = async () => {

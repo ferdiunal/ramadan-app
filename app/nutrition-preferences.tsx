@@ -1,8 +1,7 @@
 import { PageHeader } from "@/components/PageHeader";
 import { SharedHeader } from "@/components/shared-header";
-import { useAuth } from "@/context/AuthContext";
 import { loadDietaryPreferences, saveDietaryPreferences } from "@/services/dietary";
-import { useNutritionConfig } from "@/hooks/use-nutrition-config";
+import { ALLERGIES, DIET_STYLES } from "@/contents/nutrition";
 import { useThemeColors } from "@/hooks/use-theme-color";
 import { router } from "expo-router";
 import { Check, CheckCircle2, X } from "lucide-react-native";
@@ -12,20 +11,19 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function NutritionPreferencesScreen() {
     const colors = useThemeColors();
-    const { user } = useAuth();
-    const { dietStyles: DIET_STYLES, allergies: ALLERGIES } = useNutritionConfig();
+
     const [selectedDiet, setSelectedDiet] = useState<string>('all');
     const [selectedAllergies, setSelectedAllergies] = useState<string[]>([]); // Default empty until loaded
 
     useEffect(() => {
         let active = true;
-        loadDietaryPreferences(user?.uid).then(data => {
+        loadDietaryPreferences().then(data => {
             if (!active || !data) return;
             setSelectedDiet(data.diet);
             setSelectedAllergies(data.allergies);
         }).catch(console.warn);
         return () => { active = false; };
-    }, [user]);
+    }, []);
 
     const toggleAllergy = (id: string) => {
         setSelectedAllergies(prev =>
@@ -34,7 +32,7 @@ export default function NutritionPreferencesScreen() {
     };
 
     const handleSave = async () => {
-        await saveDietaryPreferences(user?.uid, selectedDiet, selectedAllergies);
+        await saveDietaryPreferences(selectedDiet, selectedAllergies);
         router.back();
     };
 

@@ -1,4 +1,4 @@
-import { useAuth } from "@/context/AuthContext";
+import { useProfile } from "@/context/ProfileContext";
 import { DEFAULT_COORDINATES } from "@/services/prayer-service";
 import { useNotificationSettings } from "@/hooks/use-notification-settings";
 import { useThemeColors } from "@/hooks/use-theme-color";
@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function NotificationsScreen() {
     const colors = useThemeColors();
-    const { profile } = useAuth();
+    const { profile } = useProfile();
     const [feedback, setFeedback] = useState("");
     const { settings, updateSetting, loading, saveSettings } = useNotificationSettings();
     const { latitude, longitude } = profile.coordinates ?? DEFAULT_COORDINATES;
