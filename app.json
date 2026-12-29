@@ -7,17 +7,17 @@
     "icon": "./assets/images/icon.png",
     "scheme": "ramazanapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.anonymous.ramazan-app"
     },
     "android": {
+      "package": "com.anonymous.ramazanapp",
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/android-icon.png",
         "backgroundColor": "#0F172A"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -37,7 +37,14 @@
           }
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Namaz vakitlerini ve kıble yönünü bulunduğunuz konuma göre hesaplamak için konumunuz kullanılır."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

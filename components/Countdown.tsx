@@ -29,7 +29,7 @@ export const Countdown = () => {
             {/* Header */}
             <View className="flex-row items-center gap-2 mb-6">
                 <Sun size={18} color="#FFD700" />
-                <Text className="text-gray-400 font-medium text-xs uppercase tracking-widest">İFTAR'A KALAN SÜRE</Text>
+                <Text className="text-gray-400 font-medium text-xs uppercase tracking-widest">İFTAR&apos;A KALAN SÜRE</Text>
             </View>
 
             {/* Timer Boxes */}

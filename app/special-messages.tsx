@@ -15,7 +15,6 @@ import { PageHeader } from '@/components/PageHeader';
 import { SharedHeader } from '@/components/shared-header';
 import { SPECIAL_DAY_CATEGORIES } from '@/contents/special-day-templates';
 import { useSpecialDays, type SpecialDayWithCountdown } from '@/hooks/use-special-days';
-import { useThemeColors } from '@/hooks/use-theme-color';
 
 // Özel Gün Kartı Bileşeni
 const SpecialDayCard = ({
@@ -27,7 +26,6 @@ const SpecialDayCard = ({
     onPress: () => void;
     size?: 'normal' | 'large';
 }) => {
-    const colors = useThemeColors();
     const isLarge = size === 'large';
 
     return (
@@ -72,8 +70,7 @@ const SpecialDayCard = ({
 };
 
 export default function SpecialMessagesScreen() {
-    const colors = useThemeColors();
-    const { todaySpecialDay, upcomingDays, getDaysByCategory, allDays } = useSpecialDays();
+    const { todaySpecialDay, upcomingDays, getDaysByCategory } = useSpecialDays();
 
     const handleDayPress = (dayId: string) => {
         router.push({

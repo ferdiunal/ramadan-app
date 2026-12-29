@@ -1,40 +1,75 @@
+import { useAuth } from "@/context/AuthContext";
+import { DEFAULT_COORDINATES } from "@/services/prayer-service";
 import { useNotificationSettings } from "@/hooks/use-notification-settings";
 import { useThemeColors } from "@/hooks/use-theme-color";
-import { NotificationService } from "@/services/notification-service";
+import { requestNotifications, sendTestNotification, refreshReminders } from "@/services/notification-service";
+import { getExactAlarmPermissionsAsync, requestExactAlarmPermissionsAsync } from "expo-notifications";
 import { Link, router } from "expo-router";
 import { ArrowLeft, Bell, BellOff, ChevronDown, SlidersHorizontal, Volume2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
+import { Platform, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function NotificationsScreen() {
     const colors = useThemeColors();
-    // Global ses tercihi (UI için, gerçekte her vakit ayrıdır ama toplu değişim için tutulabilir)
-    const [soundPreference, setSoundPreference] = useState<'standard' | 'ezan' | 'silent'>('standard');
-
-    const { settings, updateSetting, loading } = useNotificationSettings();
-
-    // İzin isteme
-    useEffect(() => {
-        NotificationService.registerForPushNotificationsAsync();
-    }, []);
-
-    const togglePrayer = (id: string, currentValue: boolean) => {
-        // Type casting for id since updateSetting expects PrayerTimeKey
-        updateSetting(id as any, { enabled: !currentValue });
+    const { profile } = useAuth();
+    const [feedback, setFeedback] = useState("");
+    const { settings, updateSetting, loading, saveSettings } = useNotificationSettings();
+    const { latitude, longitude } = profile.coordinates ?? DEFAULT_COORDINATES;
+    const [requested, setRequested] = useState(false);
+    const [canEnableExact, setCanEnableExact] = useState(false);
+    const checkExactPermission = async () => {
+        if (Platform.OS !== "android") return;
+        const permission = await getExactAlarmPermissionsAsync();
+        setCanEnableExact(!permission.granted && permission.canAskAgain);
     };
 
-    // Toplu ses tercihi değişimi
-    const handleGlobalSoundChange = (sound: 'standard' | 'ezan' | 'silent') => {
-        setSoundPreference(sound);
-        // Tüm aktif bildirimlerin sesini güncelle
-        settings.forEach(setting => {
-            updateSetting(setting.id, { sound });
-        });
+    useEffect(() => {
+        if (Platform.OS === "web" || loading || requested) return;
+        requestNotifications().then(async granted => {
+            setRequested(true);
+            if (!granted) setFeedback("Bildirim izni gerekli");
+            else {
+                void refreshReminders(latitude, longitude, settings);
+                await checkExactPermission();
+            }
+        }).catch(() => setFeedback("Bildirim izni alınamadı"));
+    }, [latitude, longitude, loading, requested, settings]);
+
+    const enableExact = async () => {
+        try {
+            const permission = await requestExactAlarmPermissionsAsync();
+            if (permission.granted) {
+                setCanEnableExact(false);
+                setFeedback("Tam zamanında hatırlatma izni verildi");
+                await refreshReminders(latitude, longitude, settings);
+            }
+        } catch {
+            setFeedback("Alarm ayarları açılamadı");
+        }
+    };
+
+    const soundPreference = settings.every(item => item.sound === settings[0].sound)
+        ? settings[0].sound : undefined;
+
+    const handleGlobalSoundChange = (sound: "standard" | "ezan" | "silent") => {
+        void saveSettings(settings.map(setting => ({ ...setting, sound })));
     };
 
     const handleTestNotification = async () => {
-        await NotificationService.sendTestNotification();
+        try {
+            if (!await requestNotifications()) {
+                setFeedback("Bildirim izni gerekli");
+                return;
+            }
+            await sendTestNotification();
+            await checkExactPermission();
+            // Reapply the saved schedule when permission is first granted.
+            await refreshReminders(latitude, longitude, settings);
+            setFeedback("Test bildirimi gönderildi");
+        } catch {
+            setFeedback("Bildirim gönderilemedi");
+        }
     };
 
     if (loading) {
@@ -92,7 +127,16 @@ export default function NotificationsScreen() {
                         </View>
                     </View>
 
-                    <View className="h-4" />
+                    {canEnableExact && (
+                        <View className="mx-4 mb-5 gap-2">
+                            <Text className="text-sm text-foreground dark:text-foreground-dark">
+                                Alarm izni olmadan Android vakit bildirimlerini geciktirebilir.
+                            </Text>
+                            <TouchableOpacity accessibilityRole="button" onPress={enableExact} className="py-3">
+                                <Text className="font-bold text-accent dark:text-accent-dark">Tam zamanında hatırlat</Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
 
                     {/* Prayer Times List */}
                     <View className="px-4 mb-2">
@@ -101,11 +145,18 @@ export default function NotificationsScreen() {
 
                     <View className="border-t border-border/10 dark:border-border-dark/10">
                         {settings.map((prayer) => (
-                            <View key={prayer.id} className="bg-card/50 dark:bg-card-dark/50 active:bg-secondary/10 dark:active:bg-secondary-dark/10 px-4 py-4 flex-row items-center justify-between border-b border-border/10 dark:border-border-dark/10">
+                            <View testID={`setting-${prayer.id}`} key={prayer.id} className="bg-card/50 dark:bg-card-dark/50 active:bg-secondary/10 dark:active:bg-secondary-dark/10 px-4 py-4 flex-row items-center justify-between border-b border-border/10 dark:border-border-dark/10">
                                 <View className="gap-1">
                                     <Text className={`font-semibold text-base ${prayer.label === 'Akşam' ? 'text-accent dark:text-accent-dark' : 'text-foreground dark:text-foreground-dark'}`}>{prayer.label}</Text>
                                     <View className="flex-row items-center gap-2">
-                                        <TouchableOpacity className="flex-row items-center gap-1 bg-accent/10 dark:bg-accent-dark/10 px-2 py-0.5 rounded-md border border-accent/20 dark:border-accent-dark/20">
+                                        <TouchableOpacity
+                                            accessibilityLabel={prayer.label + " zamanlaması"}
+                                            onPress={() => router.push({
+                                                pathname: "/notification-detail",
+                                                params: { id: prayer.id },
+                                            })}
+                                            className="flex-row items-center gap-1 bg-accent/10 dark:bg-accent-dark/10 px-2 py-0.5 rounded-md border border-accent/20 dark:border-accent-dark/20"
+                                        >
                                             <Text className="text-accent dark:text-accent-dark text-[10px] font-bold uppercase tracking-wider">
                                                 {prayer.offset === 0 ? 'Vaktinde' : `${prayer.offset} dk önce`}
                                             </Text>
@@ -120,15 +171,16 @@ export default function NotificationsScreen() {
                                 <View className="flex-row items-center gap-4">
                                     <Link href={{
                                         pathname: "/notification-detail",
-                                        params: { id: prayer.id, label: prayer.label }
+                                        params: { id: prayer.id }
                                     }} asChild>
-                                        <TouchableOpacity>
+                                        <TouchableOpacity accessibilityLabel={prayer.label + " ayarları"}>
                                             <SlidersHorizontal size={20} color={colors.textMuted} />
                                         </TouchableOpacity>
                                     </Link>
                                     <Switch
                                         value={prayer.enabled}
-                                        onValueChange={() => togglePrayer(prayer.id, prayer.enabled)}
+                                        accessibilityLabel={prayer.label + " bildirimi"}
+                                        onValueChange={enabled => updateSetting(prayer.id, { enabled })}
                                         trackColor={{ false: colors.border, true: colors.accent }}
                                         thumbColor={'#FFFFFF'}
                                     />
@@ -140,7 +192,7 @@ export default function NotificationsScreen() {
                     <View className="px-6 py-8">
                         <Text className="text-foreground-muted dark:text-foreground-muted-dark text-xs text-center leading-relaxed">
                             Bildirim ayarları cihazınızın sistem ayarlarına bağlıdır. {'\n'}
-                            Ezan sesi için sesin açık olduğundan emin olun.
+                            Sesli bildirimlerde cihazın varsayılan sesi kullanılır.
                         </Text>
                     </View>
 
@@ -148,6 +200,9 @@ export default function NotificationsScreen() {
 
                 {/* Bottom Action */}
                 <View className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background dark:from-background-dark via-background dark:via-background-dark to-transparent">
+                    <Text accessibilityLiveRegion="polite" className="text-center text-foreground dark:text-foreground-dark mb-2">
+                        {feedback || (Platform.OS === "web" ? "Vakit hatırlatmaları mobil uygulamada çalışır." : "Vakitler her açılışta bugünden itibaren 10 gün için planlanır.")}
+                    </Text>
                     <TouchableOpacity
                         onPress={handleTestNotification}
                         className="w-full bg-accent dark:bg-accent-dark py-4 rounded-2xl shadow-lg shadow-accent/20 dark:shadow-accent-dark/20 flex-row items-center justify-center gap-2 active:scale-[0.98]"

@@ -56,7 +56,7 @@ export default function AIGuideScreen() {
                     {/* Intro */}
                     <View className="mb-6">
                         <Text className="text-foreground-muted dark:text-foreground-muted-dark text-sm italic text-center">
-                            "Ruh halinize özel, bugünkü manevi yolculuğunuz..."
+                            &quot;Ruh halinize özel, bugünkü manevi yolculuğunuz...&quot;
                         </Text>
                     </View>
 
@@ -78,7 +78,7 @@ export default function AIGuideScreen() {
                         </Text>
 
                         <Text className="text-foreground-subtle dark:text-foreground-subtle-dark text-base italic leading-relaxed mb-4">
-                            "Şüphesiz güçlükle beraber bir kolaylık vardır."
+                            &quot;Şüphesiz güçlükle beraber bir kolaylık vardır.&quot;
                         </Text>
 
                         <View className="flex-row items-center gap-2">
@@ -121,7 +121,7 @@ export default function AIGuideScreen() {
                         </View>
 
                         <Text className="text-foreground dark:text-foreground-dark text-lg font-semibold leading-snug">
-                            "Bugün eski bir dostunu ara ve halini hatırını sor. Gönül almak sadakadır."
+                            &quot;Bugün eski bir dostunu ara ve halini hatırını sor. Gönül almak sadakadır.&quot;
                         </Text>
                     </View>
 

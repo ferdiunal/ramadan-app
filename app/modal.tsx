@@ -1,3 +1,5 @@
+import { saveDietaryPreferences } from "@/services/dietary";
+import { useAuth } from "@/context/AuthContext";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Check } from "lucide-react-native";
@@ -6,19 +8,19 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { Button } from "../components/ui/Button";
 
 const DIET_OPTIONS = [
-  { id: "normal", label: "Normal (Her Şey)" },
+  { id: "all", label: "Normal (Her Şey)" },
   { id: "vegan", label: "Vegan" },
-  { id: "gluten_free", label: "Glutensiz" },
+  { id: "gluten-free", label: "Glutensiz" },
   { id: "vegetarian", label: "Vejetaryen" },
 ];
 
 export default function ModalScreen() {
-  const [selectedDiet, setSelectedDiet] = useState("normal");
+  const [selectedDiet, setSelectedDiet] = useState("all");
 
-  const handleSave = () => {
-    // Mock save preference
-    console.log("Selected Diet:", selectedDiet);
-    router.replace("/(tabs)");
+  const { user } = useAuth();
+  const handleSave = async () => {
+    await saveDietaryPreferences(user?.uid, selectedDiet, []);
+    router.replace("/(tabs)/home");
   };
 
   return (

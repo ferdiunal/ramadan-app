@@ -12,8 +12,8 @@ import {
     formatHijriDateShort,
     getHijriDate,
     getIslamicSpecialDay,
-    isLailatulQadr,
-    isRamadan
+    getRamadanRange,
+    isLailatulQadr
 } from "./hijri-service";
 import {
     getPrayerTimes,
@@ -53,10 +53,9 @@ export interface ImsakiyeDay {
     /** Bugün mü? */
     isToday: boolean;
 
-    /** Kadir Gecesi mi? (27. gün) */
+    /** Kadir Gecesi mi? */
     isKadirNight: boolean;
 
-    /** Ramazan ayında mı? */
     /** Ramazan ayında mı? */
     isRamadan: boolean;
 
@@ -100,7 +99,7 @@ export interface ImsakiyeResult {
  * @param startDate - Ramazan başlangıç tarihi (Miladi)
  * @param latitude - Enlem
  * @param longitude - Boylam
- * @param days - Gün sayısı (varsayılan: 30)
+ * @param days - Gün sayısı (varsayılan: ilgili Ramazan'ın uzunluğu)
  * @param method - Hesaplama metodu (varsayılan: turkey)
  * @param cityName - Şehir adı (opsiyonel)
  * @returns ImsakiyeResult
@@ -109,12 +108,12 @@ export function generateImsakiye(
     startDate: Date,
     latitude: number,
     longitude: number,
-    days: number = 30,
+    days: number = getRamadanRange(startDate).length,
     method: CalculationMethodType = "turkey",
-    cityName?: string
+    cityName?: string,
+    today = new Date()
 ): ImsakiyeResult {
     const imsakiyeDays: ImsakiyeDay[] = [];
-    const today = new Date();
     let todayIndex = -1;
 
     // Hicri yılı al (başlangıç gününden)
@@ -123,37 +122,9 @@ export function generateImsakiye(
 
     for (let i = 0; i < days; i++) {
         const currentDate = addDays(startDate, i);
-        const hijri = getHijriDate(currentDate);
-        const prayerTimes = getPrayerTimes(currentDate, latitude, longitude, method);
-
-        const isCurrentDayToday = isSameDay(currentDate, today);
-        if (isCurrentDayToday) {
-            todayIndex = i;
-        }
-
-        // Kadir Gecesi kontrolü - Ramazan'ın 27. gecesi
-        // 27. günün akşamı Kadir Gecesi'dir
-        const kadirNight = hijri.month === 9 && hijri.day === 27;
-
-        imsakiyeDays.push({
-            day: i + 1,
-            date: currentDate,
-            gregorianDate: format(currentDate, "d MMMM yyyy", { locale: tr }),
-            gregorianDateShort: format(currentDate, "d MMM", { locale: tr }),
-            hijriDate: formatHijriDateShort(currentDate),
-            hijriYear: hijri.year,
-            imsak: prayerTimes.imsak,
-            gunes: prayerTimes.gunes,
-            ogle: prayerTimes.ogle,
-            ikindi: prayerTimes.ikindi,
-            aksam: prayerTimes.aksam,
-            yatsi: prayerTimes.yatsi,
-            isToday: isCurrentDayToday,
-            isKadirNight: kadirNight,
-            isRamadan: isRamadan(currentDate),
-            specialDay: getIslamicSpecialDay(currentDate),
-            isReligiousDay: getIslamicSpecialDay(currentDate) !== null,
-        });
+        const row = getImsakiyeDay(currentDate, latitude, longitude, method, today);
+        if (row.isToday) todayIndex = i;
+        imsakiyeDays.push({ ...row, day: i + 1 });
     }
 
     return {
@@ -186,12 +157,11 @@ export function generateCurrentRamadanImsakiye(
     latitude: number,
     longitude: number,
     method: CalculationMethodType = "turkey",
-    cityName?: string
+    cityName?: string,
+    date: Date = new Date()
 ): ImsakiyeResult {
-    const ramadanStartDate = findRamadanStart();
-
-    // Ramazan 29 veya 30 gün sürer, 30 gün gösterelim
-    return generateImsakiye(ramadanStartDate, latitude, longitude, 30, method, cityName);
+    const { start, length } = getRamadanRange(date);
+    return generateImsakiye(start, latitude, longitude, length, method, cityName, date);
 }
 
 /**
@@ -223,70 +193,6 @@ export function getMonthlyImsakiye(
 }
 
 /**
- * Hicri takvimi kullanarak Ramazan'ın 1. gününü bulur.
- * Şu an Ramazan'daysa bu Ramazan'ın başlangıcını,
- * değilse bir sonraki Ramazan'ın başlangıcını döndürür.
- */
-function findRamadanStart(): Date {
-    const today = new Date();
-    const hijriToday = getHijriDate(today);
-
-    // Şu an Ramazan'dayız mı?
-    if (hijriToday.month === 9) {
-        // Ramazan'dayız, 1. güne geri git
-        const daysBack = hijriToday.day - 1;
-        return addDays(today, -daysBack);
-    }
-
-    // Ramazan'da değiliz, bir sonraki Ramazan'ın 1. gününü bul
-    // İleriye doğru giderek Ramazan ayını (9. ay) arıyoruz
-    let searchDate = today;
-    let maxDays = 365; // Maksimum 1 yıl ileri bak
-
-    while (maxDays > 0) {
-        searchDate = addDays(searchDate, 1);
-        const hijri = getHijriDate(searchDate);
-
-        // Ramazan'ın 1. günü bulundu
-        if (hijri.month === 9 && hijri.day === 1) {
-            return searchDate;
-        }
-
-        maxDays--;
-    }
-
-    // Fallback: Bulunamazsa tahmini hesapla
-    return addDays(today, 30);
-}
-
-/**
- * Bir sonraki Ramazan başlangıcını tahmin eder.
- * 
- * NOT: Bu yaklaşık bir hesaplamadır. Gerçek Ramazan başlangıcı
- * hilal gözlemine bağlıdır ve birkaç gün sapma olabilir.
- */
-function estimateNextRamadanStart(today: Date, currentHijri: { month: number; day: number }): Date {
-    // Her Hicri ay yaklaşık 29.5 gün
-    const avgDaysPerMonth = 29.5;
-
-    let monthsUntilRamadan: number;
-
-    if (currentHijri.month < 9) {
-        // Ramazan'dan önceyiz
-        monthsUntilRamadan = 9 - currentHijri.month;
-    } else {
-        // Ramazan'dan sonrayız (ay >= 10)
-        monthsUntilRamadan = (12 - currentHijri.month) + 9;
-    }
-
-    // Bu aydan kalan gün + kalan ayların toplam günü
-    const daysRemainingInMonth = 30 - currentHijri.day;
-    const totalDays = daysRemainingInMonth + ((monthsUntilRamadan - 1) * avgDaysPerMonth);
-
-    return addDays(today, Math.round(totalDays));
-}
-
-/**
  * Belirli bir gün için detaylı imsakiye bilgisi döndürür.
  * 
  * @param date - Tarih
@@ -299,10 +205,11 @@ export function getImsakiyeDay(
     date: Date,
     latitude: number,
     longitude: number,
-    method: CalculationMethodType = "turkey"
+    method: CalculationMethodType = "turkey",
+    today = new Date()
 ): ImsakiyeDay {
-    const today = new Date();
     const hijri = getHijriDate(date);
+    const specialDay = getIslamicSpecialDay(date);
     const prayerTimes = getPrayerTimes(date, latitude, longitude, method);
 
     return {
@@ -320,8 +227,8 @@ export function getImsakiyeDay(
         yatsi: prayerTimes.yatsi,
         isToday: isSameDay(date, today),
         isKadirNight: isLailatulQadr(date),
-        isRamadan: isRamadan(date),
-        specialDay: getIslamicSpecialDay(date),
-        isReligiousDay: getIslamicSpecialDay(date) !== null,
+        isRamadan: hijri.month === 9,
+        specialDay,
+        isReligiousDay: specialDay !== null,
     };
 }

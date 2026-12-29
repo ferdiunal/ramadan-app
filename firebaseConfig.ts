@@ -1,7 +1,8 @@
 import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { FirebaseApp, getApp, getApps, initializeApp } from 'firebase/app';
 import { Auth, getAuth, initializeAuth } from 'firebase/auth';
-// @ts-ignore
+// @ts-expect-error Firebase exposes this export only in its React Native entry point.
 import { getReactNativePersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
@@ -23,8 +24,7 @@ let auth: Auth;
 
 if (getApps().length === 0) {
     app = initializeApp(firebaseConfig);
-    // @ts-ignore
-    auth = initializeAuth(app, {
+    auth = Platform.OS === 'web' ? getAuth(app) : initializeAuth(app, {
         persistence: getReactNativePersistence(ReactNativeAsyncStorage)
     });
 } else {

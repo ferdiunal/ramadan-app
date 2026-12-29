@@ -18,7 +18,7 @@ import {
     Madhab,
     PrayerTimes
 } from "adhan";
-import { format } from "date-fns";
+import { addDays, format } from "date-fns";
 import { tr } from "date-fns/locale";
 
 // Namaz vakitleri için Türkçe isimler
@@ -218,7 +218,11 @@ export function getDetailedPrayerTimes(
 
     // Bir sonraki namaz vakti
     const nextPrayer = determineNextPrayer(now, rawTimes);
-    const timeToNextPrayer = nextPrayer ? calculateTimeRemaining(now, getRawTimeForPrayer(rawTimes, nextPrayer)) : null;
+    const nextTimes = now >= rawTimes.isha
+        ? getPrayerTimesRaw(addDays(date, 1), latitude, longitude, method)
+        : rawTimes;
+    const target = nextPrayer && getRawTimeForPrayer(nextTimes, nextPrayer);
+    const timeToNextPrayer = target && calculateTimeRemaining(now, target);
 
     // Miladi tarih formatı
     const gregorianDate = format(date, "d MMMM yyyy", { locale: tr });
@@ -236,7 +240,7 @@ export function getDetailedPrayerTimes(
  * Bir sonraki namaz vaktini belirler.
  * Türkçe key döndürür (UI için).
  */
-function determineNextPrayer(now: Date, times: PrayerTimesRaw): keyof PrayerTimesResult | null {
+export function determineNextPrayer(now: Date, times: PrayerTimesRaw): keyof PrayerTimesResult | null {
     if (now < times.fajr) return "imsak";
     if (now < times.sunrise) return "gunes";
     if (now < times.dhuhr) return "ogle";
@@ -263,7 +267,7 @@ const PRAYER_KEY_MAP: Record<keyof PrayerTimesResult, keyof PrayerTimesRaw> = {
 /**
  * Türkçe prayer key'i için rawTimes'dan Date objesini döndürür.
  */
-function getRawTimeForPrayer(rawTimes: PrayerTimesRaw, prayerKey: keyof PrayerTimesResult): Date {
+export function getRawTimeForPrayer(rawTimes: PrayerTimesRaw, prayerKey: keyof PrayerTimesResult): Date {
     const rawKey = PRAYER_KEY_MAP[prayerKey];
     return rawTimes[rawKey];
 }
@@ -271,7 +275,7 @@ function getRawTimeForPrayer(rawTimes: PrayerTimesRaw, prayerKey: keyof PrayerTi
 /**
  * Kalan süreyi "SS:DD" formatında hesaplar.
  */
-function calculateTimeRemaining(now: Date, target: Date): string {
+export function calculateTimeRemaining(now: Date, target: Date): string {
     if (!target) {
         return "00:00";
     }

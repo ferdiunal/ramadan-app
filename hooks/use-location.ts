@@ -1,14 +1,14 @@
-import { db } from "@/firebaseConfig";
+import { useAuth } from "@/context/AuthContext";
+import { getCurrentLocation } from "@/services/location-service";
 import * as Location from 'expo-location';
-import { doc, updateDoc } from "firebase/firestore";
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Alert, Platform } from "react-native";
 
 export function useLocation() {
-    const [locationName, setLocationName] = useState<string | null>(null);
+    const { profile, updateLocation } = useAuth();
     const [loading, setLoading] = useState(false);
 
-    const requestLocation = async (userId: string) => {
+    const requestLocation = async () => {
         setLoading(true);
         try {
             const { status } = await Location.requestForegroundPermissionsAsync();
@@ -18,30 +18,15 @@ export function useLocation() {
                 return null;
             }
 
-            const location = await Location.getCurrentPositionAsync({});
+            const location = await getCurrentLocation();
             const { latitude, longitude } = location.coords;
 
-            // Reverse Geocode to get city name
-            const reverseGeocode = await Location.reverseGeocodeAsync({ latitude, longitude });
-
-            if (reverseGeocode.length > 0) {
-                const place = reverseGeocode[0];
-                const city = place.city || place.subregion || place.region; // Fallbacks
-
-                if (city) {
-                    setLocationName(city);
-
-                    // Save to Firestore
-                    await updateDoc(doc(db, "users", userId), {
-                        location: city,
-                        coordinates: { latitude, longitude },
-                        updatedAt: new Date()
-                    });
-
-                    return city;
-                }
-            }
-
+            const coordinates = { latitude, longitude };
+            const [place] = Platform.OS === "web" ? [] :
+                await Location.reverseGeocodeAsync(coordinates).catch(() => []);
+            const city = place?.city || place?.subregion || place?.region || "Konumum";
+            await updateLocation({ location: city, coordinates });
+            return city;
         } catch (error) {
             console.error("Location error:", error);
             Alert.alert('Hata', 'Konum alınırken bir sorun oluştu.');
@@ -51,5 +36,5 @@ export function useLocation() {
         return null;
     };
 
-    return { requestLocation, locationName, loading };
+    return { requestLocation, locationName: profile.location, loading };
 }

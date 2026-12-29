@@ -56,6 +56,18 @@ Komut çalıştıktan sonra terminal çıktısında şu seçenekleri göreceksin
 
 Geliştirmeye başlamak için **app** dizinindeki dosyaları düzenleyebilirsiniz. Bu proje [dosya tabanlı yönlendirme (file-based routing)](https://docs.expo.dev/router/introduction) kullanmaktadır.
 
+### Testleri çalıştırma
+
+```bash
+npx playwright install chromium
+npm run typecheck
+npm run lint
+npm test
+npm run test:e2e
+```
+
+E2E komutu web çıktısını oluşturur ve Playwright senaryolarını Chromium'da çalıştırır. Senaryolar İstanbul saat dilimini ve kontrollü tarihleri kullanır. Firebase ve harici içerik istekleri, teste göre engellenir veya örnek yanıtlarla karşılanır.
+
 ## ♻️ Projeyi Sıfırlama
 
 Hazır olduğunuzda, örnek kodları temizleyip sıfırdan başlamak için:

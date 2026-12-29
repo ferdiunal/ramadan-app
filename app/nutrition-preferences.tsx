@@ -1,11 +1,10 @@
 import { PageHeader } from "@/components/PageHeader";
 import { SharedHeader } from "@/components/shared-header";
 import { useAuth } from "@/context/AuthContext";
-import { db } from "@/firebaseConfig";
+import { loadDietaryPreferences, saveDietaryPreferences } from "@/services/dietary";
 import { useNutritionConfig } from "@/hooks/use-nutrition-config";
 import { useThemeColors } from "@/hooks/use-theme-color";
 import { router } from "expo-router";
-import { doc, getDoc, setDoc } from "firebase/firestore";
 import { Check, CheckCircle2, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
@@ -14,31 +13,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function NutritionPreferencesScreen() {
     const colors = useThemeColors();
     const { user } = useAuth();
-    const { dietStyles: DIET_STYLES, allergies: ALLERGIES, loading: configLoading } = useNutritionConfig();
+    const { dietStyles: DIET_STYLES, allergies: ALLERGIES } = useNutritionConfig();
     const [selectedDiet, setSelectedDiet] = useState<string>('all');
     const [selectedAllergies, setSelectedAllergies] = useState<string[]>([]); // Default empty until loaded
-    const [userLoading, setUserLoading] = useState(true);
 
     useEffect(() => {
-        if (user) {
-            const loadPreferences = async () => {
-                try {
-                    const docRef = doc(db, "users", user.uid, "preferences", "dietary");
-                    const docSnap = await getDoc(docRef);
-
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        if (data.diet) setSelectedDiet(data.diet);
-                        if (data.allergies) setSelectedAllergies(data.allergies);
-                    }
-                } catch (error) {
-                    console.error("Error loading preferences:", error);
-                } finally {
-                    setUserLoading(false);
-                }
-            };
-            loadPreferences();
-        }
+        let active = true;
+        loadDietaryPreferences(user?.uid).then(data => {
+            if (!active || !data) return;
+            setSelectedDiet(data.diet);
+            setSelectedAllergies(data.allergies);
+        }).catch(console.warn);
+        return () => { active = false; };
     }, [user]);
 
     const toggleAllergy = (id: string) => {
@@ -48,17 +34,7 @@ export default function NutritionPreferencesScreen() {
     };
 
     const handleSave = async () => {
-        if (user) {
-            try {
-                await setDoc(doc(db, "users", user.uid, "preferences", "dietary"), {
-                    diet: selectedDiet,
-                    allergies: selectedAllergies,
-                    updatedAt: new Date()
-                }, { merge: true });
-            } catch (error) {
-                console.error("Error saving preferences:", error);
-            }
-        }
+        await saveDietaryPreferences(user?.uid, selectedDiet, selectedAllergies);
         router.back();
     };
 
@@ -101,6 +77,7 @@ export default function NutritionPreferencesScreen() {
                             return (
                                 <View key={diet.id} className="w-1/2 p-2">
                                     <TouchableOpacity
+                                        aria-selected={isSelected}
                                         onPress={() => setSelectedDiet(diet.id)}
                                         className={`
                                             relative h-32 p-4 rounded-xl flex-col justify-end gap-3
@@ -147,6 +124,7 @@ export default function NutritionPreferencesScreen() {
                             return (
                                 <TouchableOpacity
                                     key={allergy.id}
+                                    aria-selected={isSelected}
                                     onPress={() => toggleAllergy(allergy.id)}
                                     className={`
                                         px-4 py-2 rounded-full border flex-row items-center gap-2
@@ -173,7 +151,7 @@ export default function NutritionPreferencesScreen() {
                 <View className="absolute bottom-0 left-0 right-0 p-6 bg-background dark:bg-background-dark">
                     <TouchableOpacity
                         className="w-full bg-accent dark:bg-accent-dark py-4 rounded-xl shadow-lg flex-row items-center justify-center gap-2"
-                        onPress={() => router.back()}
+                        onPress={handleSave}
                     >
                         <Check size={20} color="white" />
                         <Text className="text-white font-bold text-base">Tercihleri Kaydet</Text>

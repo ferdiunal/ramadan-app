@@ -1,4 +1,6 @@
-import { useAuth } from "@/context/AuthContext";
+import { saveDietaryPreferences } from "@/services/dietary";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ONBOARDING_KEY, useAuth } from "@/context/AuthContext";
 import { db } from "@/firebaseConfig";
 import { useNutritionConfig } from "@/hooks/use-nutrition-config";
 import { useThemeColors } from "@/hooks/use-theme-color";
@@ -11,7 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function OnboardingPreferences() {
     const colors = useThemeColors();
-    const { dietStyles: DIET_STYLES, allergies: ALLERGIES, loading: configLoading } = useNutritionConfig();
+    const { dietStyles: DIET_STYLES, allergies: ALLERGIES } = useNutritionConfig();
     const [selectedDiet, setSelectedDiet] = useState<string>('all');
     const [selectedAllergies, setSelectedAllergies] = useState<string[]>([]);
     const { user } = useAuth();
@@ -23,27 +25,15 @@ export default function OnboardingPreferences() {
     };
 
     const handleSave = async () => {
+        await saveDietaryPreferences(user?.uid, selectedDiet, selectedAllergies);
         if (user) {
-            try {
-                // Save preferences
-                await setDoc(doc(db, "users", user.uid, "preferences", "dietary"), {
-                    diet: selectedDiet,
-                    allergies: selectedAllergies,
-                    updatedAt: new Date()
-                }, { merge: true });
-
-                // Mark onboarding as completed
-                await setDoc(doc(db, "users", user.uid), {
-                    onboardingCompleted: true,
-                    updatedAt: new Date()
-                }, { merge: true });
-
-            } catch (error) {
-                console.error("Error saving preferences:", error);
-            }
+            void setDoc(doc(db, "users", user.uid), {
+                onboardingCompleted: true, updatedAt: new Date()
+            }, { merge: true }).catch(console.warn);
         }
         // Navigate to the main tabs after onboarding
-        router.replace('/(tabs)');
+        await AsyncStorage.setItem(ONBOARDING_KEY, "1").catch(console.warn);
+        router.replace('/(tabs)/home');
     };
 
     return (

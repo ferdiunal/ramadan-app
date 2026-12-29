@@ -1,22 +1,28 @@
 import { PageHeader } from "@/components/PageHeader";
 import { SharedHeader } from "@/components/shared-header";
-import { useNotificationSettings, type PrayerTimeKey } from "@/hooks/use-notification-settings";
+import { useNotificationSettings, type NotificationSetting } from "@/hooks/use-notification-settings";
 import { useThemeColors } from "@/hooks/use-theme-color";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { Bell, Check, Clock, Music, Volume2 } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function NotificationDetailScreen() {
-    const { id, label } = useLocalSearchParams<{ id: string, label: string }>();
+    const { id } = useLocalSearchParams<{ id?: string }>();
     const colors = useThemeColors();
-    const { getSetting, updateSetting } = useNotificationSettings();
+    const { getSetting, updateSetting, loading } = useNotificationSettings();
 
-    // Local state for editing
-    const [offset, setOffset] = useState('0');
-    const [sound, setSound] = useState<'standard' | 'ezan' | 'silent'>('standard');
-    const [vibration, setVibration] = useState(true);
+    const setting = id && getSetting(id);
+    const [editedOffset, setOffset] = useState<string>();
+    const [editedSound, setSound] = useState<NotificationSetting['sound']>();
+    const [editedVibration, setVibration] = useState<boolean>();
+    if (loading) return null;
+    if (!setting) return <Redirect href="/notifications" />;
+
+    const offset = editedOffset ?? setting.offset.toString();
+    const sound = editedSound ?? setting.sound;
+    const vibration = editedVibration ?? setting.vibration;
 
     const OFFSETS = [
         { id: '0', label: 'Vaktinde' },
@@ -31,26 +37,14 @@ export default function NotificationDetailScreen() {
         { id: 'silent', label: 'Sessiz', icon: Music },
     ];
 
-    useEffect(() => {
-        if (id) {
-            const setting = getSetting(id);
-            if (setting) {
-                setOffset(setting.offset.toString());
-                setSound(setting.sound);
-                setVibration(setting.vibration);
-            }
-        }
-    }, [id, getSetting]);
-
     const handleSave = async () => {
-        if (id) {
-            await updateSetting(id as PrayerTimeKey, {
-                offset: parseInt(offset, 10),
-                sound: sound as any,
-                vibration,
-            });
-            router.back();
-        }
+        await updateSetting(setting.id, {
+            offset: Number(offset),
+            sound,
+            vibration,
+        });
+        if (router.canGoBack()) router.back();
+        else router.replace("/notifications");
     };
 
     return (
@@ -60,7 +54,7 @@ export default function NotificationDetailScreen() {
                 {/* Header */}
                 <SharedHeader />
                 <PageHeader
-                    title={`${label} Ayarları`}
+                    title={`${setting.label} Ayarları`}
                     className="border-b border-border dark:border-border-dark bg-background dark:bg-background-dark"
                 />
 
@@ -130,6 +124,7 @@ export default function NotificationDetailScreen() {
                                 <Text className="text-foreground-muted dark:text-foreground-muted-dark text-xs">Bildirimle birlikte titret</Text>
                             </View>
                             <Switch
+                                accessibilityLabel="Titreşim"
                                 value={vibration}
                                 onValueChange={setVibration}
                                 trackColor={{ false: colors.border, true: colors.accent }}

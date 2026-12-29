@@ -2,7 +2,9 @@ import { Quote, quotesData } from '@/data/quotes';
 import { useThemeColors } from '@/hooks/use-theme-color';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Sparkles } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import { useToday } from "@/hooks/use-clock";
+import { format } from "date-fns";
+import React, { useMemo } from 'react';
 import { Share, Text, TouchableOpacity, View } from 'react-native';
 
 const POSITIVE_MOODS = [
@@ -19,9 +21,8 @@ const RAMADAN_TAGS = [
 
 export function DailyQuote() {
     const colors = useThemeColors();
-    const [quote, setQuote] = useState<Quote | null>(null);
-
-    useEffect(() => {
+    const day = useToday();
+    const quote = useMemo<Quote | null>(() => {
         // Filter quotes
         const filteredQuotes = quotesData.filter(q => {
             // 1. Mood check
@@ -39,7 +40,7 @@ export function DailyQuote() {
 
         if (filteredQuotes.length > 0) {
             // Simple daily hash based on date string "YYYY-MM-DD"
-            const today = new Date().toISOString().split('T')[0];
+            const today = format(day, "yyyy-MM-dd");
             let hash = 0;
             for (let i = 0; i < today.length; i++) {
                 hash = ((hash << 5) - hash) + today.charCodeAt(i);
@@ -47,9 +48,10 @@ export function DailyQuote() {
             }
 
             const index = Math.abs(hash) % filteredQuotes.length;
-            setQuote(filteredQuotes[index]);
+            return filteredQuotes[index];
         }
-    }, []);
+        return null;
+    }, [day]);
 
     const handleShare = async () => {
         if (!quote) return;
@@ -74,7 +76,7 @@ export function DailyQuote() {
                 <Text className="text-accent dark:text-accent-dark text-xs font-bold uppercase tracking-widest">GÜNÜN MOTİVASYONU</Text>
             </View>
             <Text className="text-foreground dark:text-foreground-dark text-xl font-medium leading-relaxed mb-4 italic">
-                "{quote.content}"
+                &quot;{quote.content}&quot;
             </Text>
             <View className="flex-row items-center justify-between">
                 <Text className="text-foreground-muted dark:text-foreground-muted-dark text-xs font-medium">{quote.author}</Text>

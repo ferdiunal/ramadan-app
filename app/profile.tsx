@@ -1,12 +1,13 @@
 import { useAuth } from "@/context/AuthContext";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useThemeColors } from "@/hooks/use-theme-color";
+import Constants from "expo-constants";
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
 import { ArrowLeft, Bell, ChevronRight, Edit3, Globe, HelpCircle, LogOut, Mail, MapPin, Moon, Shield, Smartphone, Utensils, X } from "lucide-react-native";
 import { useState } from "react";
-import { Alert, Image, Modal, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Image, Modal, Platform, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const USER_AVATAR = "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&auto=format&fit=crop&q=60";
@@ -14,58 +15,42 @@ const USER_AVATAR = "https://images.unsplash.com/photo-1472099645785-5658abf4ff4
 export default function ProfileScreen() {
     const { colorScheme, toggleColorScheme } = useColorScheme();
     const colors = useThemeColors();
-    const { user, logout, deleteAccount } = useAuth();
+    const { user, profile, logout, deleteAccount } = useAuth();
     const [avatar, setAvatar] = useState(USER_AVATAR);
     const [language, setLanguage] = useState('Türkçe');
     const [modalVisible, setModalVisible] = useState(false);
 
-    const handleLogout = () => {
-        Alert.alert(
-            'Oturumu Kapat',
-            'Oturumunuzu kapatmak istediğinizden emin misiniz?',
-            [
-                { text: 'İptal', style: 'cancel' },
-                {
-                    text: 'Oturumu Kapat',
-                    style: 'destructive',
-                    onPress: async () => {
-                        try {
-                            await logout();
-                            router.replace('/onboarding');
-                        } catch (error) {
-                            Alert.alert('Hata', 'Oturum kapatılırken bir hata oluştu.');
-                        }
-                    }
-                }
-            ]
-        );
+    const confirmAction = (title: string, message: string, action: () => Promise<void>) => {
+        const perform = async () => {
+            try {
+                await action();
+                router.replace("/onboarding");
+            } catch {
+                const error = "İşlem tamamlanamadı. Lütfen tekrar deneyin.";
+                if (Platform.OS === "web") window.alert(error);
+                else Alert.alert("Hata", error);
+            }
+        };
+        if (Platform.OS === "web") {
+            if (window.confirm(message)) void perform();
+            return;
+        }
+        Alert.alert(title, message, [
+            { text: "İptal", style: "cancel" },
+            { text: title, style: "destructive", onPress: perform },
+        ]);
     };
 
-    const handleDeleteAccount = () => {
-        Alert.alert(
-            'Hesabı Sil',
-            'Bu işlem geri alınamaz! Hesabınızı ve tüm verilerinizi kalıcı olarak silmek istediğinizden emin misiniz?',
-            [
-                { text: 'İptal', style: 'cancel' },
-                {
-                    text: 'Kalıcı Olarak Sil',
-                    style: 'destructive',
-                    onPress: async () => {
-                        try {
-                            await deleteAccount();
-                            router.replace('/onboarding');
-                        } catch (error) {
-                            Alert.alert('Hata', 'Hesap silinirken bir hata oluştu. Lütfen önce tekrar giriş yapın.');
-                        }
-                    }
-                }
-            ]
-        );
-    };
+    const handleLogout = () => confirmAction(
+        "Oturumu Kapat", "Oturumunuzu kapatmak istediğinizden emin misiniz?", logout
+    );
+    const handleDeleteAccount = () => confirmAction(
+        "Kalıcı Olarak Sil", "Bu işlem geri alınamaz! Hesabınızı ve yerel verilerinizi silmek istediğinizden emin misiniz?", deleteAccount
+    );
 
     const pickImage = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            mediaTypes: ["images"],
             allowsEditing: true,
             aspect: [1, 1],
             quality: 1,
@@ -121,13 +106,13 @@ export default function ProfileScreen() {
                             </TouchableOpacity>
                         </View>
 
-                        <Text className="text-2xl font-bold text-foreground dark:text-foreground-dark mb-1">Ahmet Yılmaz</Text>
+                        <Text className="text-2xl font-bold text-foreground dark:text-foreground-dark mb-1">{profile.displayName || "Misafir"}</Text>
                         <View className="flex-row items-center gap-1 mb-3">
                             <MapPin size={14} color={colors.accent} />
-                            <Text className="text-accent dark:text-accent-dark text-sm font-medium">İstanbul, TR</Text>
+                            <Text className="text-accent dark:text-accent-dark text-sm font-medium">{profile.location || "İstanbul"}</Text>
                         </View>
                         <Text className="text-foreground-muted dark:text-foreground-muted-dark text-xs font-bold uppercase tracking-widest">
-                            {user?.isAnonymous ? 'MİSAFİR KULLANICI' : 'ÜYE: MART 2024'}
+                            {!user || user.isAnonymous ? 'MİSAFİR KULLANICI' : 'ÜYE'}
                         </Text>
                     </View>
 
@@ -244,6 +229,7 @@ export default function ProfileScreen() {
                                     </View>
                                 </View>
                                 <Switch
+                                    accessibilityLabel="Koyu tema"
                                     value={colorScheme === 'dark'}
                                     onValueChange={toggleColorScheme}
                                     trackColor={{ false: colors.border, true: colors.accent }}
@@ -296,7 +282,7 @@ export default function ProfileScreen() {
                         </TouchableOpacity>
 
                         <Text className="text-center text-foreground-subtle dark:text-foreground-subtle-dark text-xs mt-2 leading-5">
-                            Ramadan Assistant v2.4.0{'\n'}
+                            Ramazan Asistanı v{Constants.expoConfig?.version}{'\n'}
                             Made with ❤️ for the community
                         </Text>
                     </View>

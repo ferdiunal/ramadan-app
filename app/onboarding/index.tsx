@@ -1,15 +1,14 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ONBOARDING_KEY } from "@/context/AuthContext";
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useRef, useState } from 'react';
-import { Dimensions, Image, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Swiper from 'react-native-swiper';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useThemeColors } from '@/hooks/use-theme-color';
-
-const { width } = Dimensions.get('window');
 
 const ONBOARDING_DATA = [
     {
@@ -37,7 +36,8 @@ const ONBOARDING_DATA = [
 
 export default function OnboardingScreen() {
     const router = useRouter();
-    const swiperRef = useRef<Swiper>(null);
+    const { width } = useWindowDimensions();
+    const swiperRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const colors = useThemeColors();
     const { colorScheme } = useColorScheme();
@@ -45,14 +45,17 @@ export default function OnboardingScreen() {
 
     const handleNext = () => {
         if (currentIndex < ONBOARDING_DATA.length - 1) {
-            swiperRef.current?.scrollBy(1);
+            const nextIndex = currentIndex + 1;
+            swiperRef.current?.scrollTo({ x: nextIndex * width });
+            setCurrentIndex(nextIndex);
         } else {
             router.push('/onboarding/preferences');
         }
     };
 
-    const handleSkip = () => {
-        router.replace('/(tabs)');
+    const handleSkip = async () => {
+        await AsyncStorage.setItem(ONBOARDING_KEY, "1").catch(console.warn);
+        router.replace('/(tabs)/home');
     };
 
     return (
@@ -66,18 +69,17 @@ export default function OnboardingScreen() {
                 </TouchableOpacity>
             </SafeAreaView>
 
-            <Swiper
+            <ScrollView
+                horizontal
+                pagingEnabled
                 ref={swiperRef}
-                loop={false}
-                index={0}
-                onIndexChanged={(index) => setCurrentIndex(index)}
-                showsPagination={true}
-                dotStyle={{ backgroundColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)', width: 8, height: 8, borderRadius: 4, marginHorizontal: 4 }}
-                activeDotStyle={{ backgroundColor: colors.accent, width: 24, height: 8, borderRadius: 4, marginHorizontal: 4 }}
-                paginationStyle={{ bottom: 130 }}
+                showsHorizontalScrollIndicator={false}
+                onMomentumScrollEnd={({ nativeEvent }) => {
+                    setCurrentIndex(Math.round(nativeEvent.contentOffset.x / width));
+                }}
             >
-                {ONBOARDING_DATA.map((item, index) => (
-                    <View key={item.id} className="flex-1 relative">
+                {ONBOARDING_DATA.map(item => (
+                    <View key={item.id} style={{ width }} className="relative">
                         {/* Background Color */}
                         <View className="absolute inset-0 bg-background dark:bg-background-dark" />
 
@@ -110,7 +112,16 @@ export default function OnboardingScreen() {
                         </View>
                     </View>
                 ))}
-            </Swiper>
+            </ScrollView>
+            <View className="absolute bottom-32 self-center flex-row gap-2">
+                {ONBOARDING_DATA.map((item, index) => (
+                    <View key={item.id} style={{
+                        height: 8, borderRadius: 4,
+                        width: currentIndex === index ? 24 : 8,
+                        backgroundColor: currentIndex === index ? colors.accent : colors.border,
+                    }} />
+                ))}
+            </View>
 
             {/* Bottom Button Area */}
             <View className="absolute bottom-12 left-0 right-0 px-6">
